@@ -1,0 +1,136 @@
+
+.footer {
+  background: #0B1220;
+  color: #CBD5E1;
+  padding-top: 75px;
+}
+
+.footer .logo {
+  color: white;
+}
+
+.footer .logo small {
+  color: #94A3B8;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.2fr 1.3fr;
+  gap: 45px;
+  padding-bottom: 55px;
+}
+
+.footer-about p {
+  color: #94A3B8;
+  font-size: 14px;
+  margin: 22px 0;
+  max-width: 320px;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.footer-column h3 {
+  color: white;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.footer-column > a {
+  color: #94A3B8;
+  font-size: 13px;
+  transition: var(--transition);
+}
+
+.footer-column > a:hover {
+  color: #60A5FA;
+  transform: translateX(3px);
+}
+
+.footer-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.footer-socials a {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  background: #1E293B;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.footer-socials a:hover {
+  background: var(--primary);
+}
+
+.footer-contact p {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #94A3B8;
+  font-size: 13px;
+}
+
+.footer-contact p svg {
+  color: #60A5FA;
+  flex-shrink: 0;
+}
+
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #60A5FA !important;
+  font-weight: 600;
+}
+
+.footer-bottom {
+  border-top: 1px solid #273449;
+  min-height: 75px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+.footer-bottom div {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-bottom a:hover {
+  color: white;
+}
+
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .footer-bottom {
+    padding: 20px 0;
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+
