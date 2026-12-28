@@ -1,0 +1,813 @@
+﻿/* ================================
+   UI/UX DESIGN HERO
+================================ */
+
+.uiux-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0 90px;
+  background:
+    radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.12), transparent 30%),
+    linear-gradient(135deg, #f8fafc, #ffffff);
+}
+
+.uiux-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.uiux-tag {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+
+.uiux-hero h1 {
+  font-size: clamp(38px, 5vw, 60px);
+  letter-spacing: -1.8px;
+  margin-bottom: 24px;
+}
+
+.uiux-hero-content > p {
+  max-width: 620px;
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.uiux-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.uiux-secondary-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  transition: var(--transition);
+}
+
+.uiux-secondary-link:hover {
+  color: var(--primary);
+}
+
+.uiux-hero-panel {
+  background: linear-gradient(145deg, #0b1220, #172554);
+  border-radius: 22px;
+  padding: 34px;
+  color: white;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18);
+}
+
+.uiux-panel-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.uiux-hero-panel h3 {
+  color: white;
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+
+.uiux-panel-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uiux-panel-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.uiux-panel-list svg {
+  color: #60a5fa;
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ================================
+   INTRO
+================================ */
+
+.uiux-intro-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.uiux-intro-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 18px;
+  max-width: 620px;
+}
+
+.uiux-intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.uiux-intro-highlight {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+}
+
+.uiux-highlight-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 14px;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.uiux-intro-highlight h3 {
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+
+.uiux-intro-highlight p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.uiux-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.uiux-inline-link:hover {
+  gap: 10px;
+}
+
+/* ================================
+   SOLUTIONS
+================================ */
+
+.uiux-solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.uiux-solution-card {
+  background: white;
+  padding: 28px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: var(--transition);
+}
+
+.uiux-solution-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.uiux-solution-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.uiux-solution-card h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.uiux-solution-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ================================
+   EXPERTISE (UI/UX RESEARCH/PROTOTYPING/WEB/MOBILE/SAAS/SYSTEMS/TESTING)
+================================ */
+
+.uiux-expertise-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.uiux-expertise-card {
+  background: #f8fafc;
+  padding: 30px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: var(--transition);
+}
+
+.uiux-expertise-card:hover {
+  transform: translateY(-6px);
+  background: white;
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.uiux-expertise-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: #dbeafe;
+  color: var(--primary);
+  border-radius: 14px;
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.uiux-expertise-card h3 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.uiux-expertise-card > p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.uiux-feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uiux-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.uiux-feature-list svg {
+  color: var(--primary);
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ================================
+   TECHNOLOGIES
+================================ */
+
+.uiux-tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.uiux-tech-card {
+  background: white;
+  padding: 26px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.uiux-tech-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.uiux-tech-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.uiux-tech-card h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.uiux-tech-card span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ================================
+   PROCESS / REASONS
+================================ */
+
+.uiux-process-grid,
+.uiux-reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.uiux-process-card,
+.uiux-reason-card {
+  background: white;
+  padding: 28px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: var(--transition);
+}
+
+.uiux-process-card {
+  background: #f8fafc;
+}
+
+.uiux-process-card:hover,
+.uiux-reason-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+  background: white;
+}
+
+.uiux-process-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.uiux-process-icon,
+.uiux-reason-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 24px;
+}
+
+.uiux-reason-icon {
+  margin-bottom: 20px;
+}
+
+.uiux-process-number {
+  font-size: 13px;
+  font-weight: 800;
+  color: #93c5fd;
+  letter-spacing: 1px;
+}
+
+.uiux-process-card h3,
+.uiux-reason-card h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.uiux-process-card p,
+.uiux-reason-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ================================
+   FAQ
+================================ */
+
+.uiux-faq-list {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uiux-faq-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.uiux-faq-item.open {
+  border-color: #bfdbfe;
+  box-shadow: var(--shadow-sm);
+}
+
+.uiux-faq-question {
+  width: 100%;
+  padding: 20px 22px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.uiux-faq-question svg {
+  color: var(--primary);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.uiux-faq-answer {
+  display: none;
+  padding: 0 22px 22px;
+}
+
+.uiux-faq-item.open .uiux-faq-answer {
+  display: block;
+}
+
+.uiux-faq-answer p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+  max-width: 760px;
+}
+
+/* ================================
+   CTA
+================================ */
+
+.uiux-cta {
+  padding-top: 40px;
+}
+
+.uiux-cta-card {
+  background: linear-gradient(135deg, #0b1220, #1e3a8a);
+  border-radius: 22px;
+  padding: 45px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  color: white;
+}
+
+.uiux-cta-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.uiux-cta-content h2 {
+  color: white;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin-bottom: 14px;
+  max-width: 700px;
+}
+
+.uiux-cta-content p {
+  color: #cbd5e1;
+  font-size: 15px;
+  max-width: 640px;
+}
+
+.uiux-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.uiux-cta-secondary {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.uiux-cta-secondary:hover {
+  color: #bfdbfe;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+  .uiux-hero-grid,
+  .uiux-intro-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .uiux-solutions-grid,
+  .uiux-process-grid,
+  .uiux-reasons-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .uiux-expertise-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .uiux-tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .uiux-cta-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .uiux-hero {
+    padding: 75px 0 65px;
+  }
+
+  .uiux-hero-content {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .uiux-hero-content > p {
+    margin-inline: auto;
+  }
+
+  .uiux-hero-actions {
+    justify-content: center;
+  }
+
+  .uiux-cta-card {
+    padding: 35px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uiux-hero h1 {
+    font-size: 36px;
+    letter-spacing: -1.2px;
+  }
+
+  .uiux-hero-actions {
+    flex-direction: column;
+  }
+
+  .uiux-solutions-grid,
+  .uiux-tech-grid,
+  .uiux-process-grid,
+  .uiux-reasons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .uiux-hero-panel,
+  .uiux-intro-highlight {
+    padding: 26px 20px;
+  }
+
+  .uiux-faq-question {
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .uiux-faq-answer {
+    padding: 0 18px 18px;
+  }
+
+  .uiux-cta-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
+/* ================================
+   DESIGN PREVIEW CANVAS & ACCENTS
+================================ */
+
+.uiux-hero-panel {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(147, 197, 253, 0.2);
+}
+
+.uiux-canvas-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.uiux-canvas-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.uiux-canvas-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.uiux-canvas-dots i:first-child {
+  background: #60a5fa;
+}
+
+.uiux-canvas-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.4px;
+}
+
+.uiux-canvas-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uiux-canvas-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.uiux-canvas-line {
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.uiux-canvas-line.short {
+  width: 32%;
+  background: #93c5fd;
+}
+
+.uiux-canvas-line.tiny {
+  width: 18%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.uiux-canvas-line.medium {
+  width: 58%;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.uiux-canvas-line.long {
+  width: 88%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.uiux-canvas-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.uiux-canvas-button {
+  width: 96px;
+  height: 26px;
+  margin-top: 4px;
+  border-radius: 20px;
+  background: var(--gradient);
+}
+
+.uiux-canvas-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.uiux-canvas-card {
+  height: 74px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.28), rgba(124, 58, 237, 0.18));
+  border: 1px solid rgba(147, 197, 253, 0.22);
+}
+
+.uiux-canvas-palette {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.uiux-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.uiux-swatch.primary {
+  background: #2563eb;
+}
+
+.uiux-swatch.secondary {
+  background: #7c3aed;
+}
+
+.uiux-swatch.light {
+  background: #60a5fa;
+}
+
+.uiux-swatch.pale {
+  background: #dbeafe;
+}
+
+.uiux-canvas-palette-label {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #93c5fd;
+  text-transform: uppercase;
+}
+
+.uiux-expertise-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.uiux-expertise-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gradient);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.uiux-expertise-card:hover::before {
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .uiux-canvas-body {
+    padding: 18px;
+  }
+
+  .uiux-canvas-card {
+    height: 60px;
+  }
+}
