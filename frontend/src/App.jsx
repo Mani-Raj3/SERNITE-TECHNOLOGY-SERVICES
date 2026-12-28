@@ -15,6 +15,7 @@ import CloudComputing from "./pages/public/services/CloudComputing";
 import AIMachineLearning from "./pages/public/services/AIMachineLearning";
 import UIUXDesign from "./pages/public/services/UIUXDesign";
 import Ecommerce from "./pages/public/services/Ecommerce";
+import CRMERP from "./pages/public/services/CRMERP";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
         <Route path="/services/ai-ml" element={<AIMachineLearning />} />
         <Route path="/services/ui-ux-design" element={<UIUXDesign />} />
         <Route path="/services/ecommerce" element={<Ecommerce />} />
+        <Route path="/services/crm-erp" element={<CRMERP />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
