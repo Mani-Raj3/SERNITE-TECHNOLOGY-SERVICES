@@ -25,6 +25,7 @@ import BlogDetail from "./pages/public/blog/BlogDetail";
 import Industries from "./pages/public/industries/Industries";
 import Careers from "./pages/public/careers/Careers";
 import Contact from "./pages/public/contact/Contact";
+import RequestQuote from "./pages/public/requestQuote/RequestQuote";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -93,6 +94,9 @@ function App() {
 
         {/* Contact */}
         <Route path="/contact" element={<Contact />} />
+
+        {/* Request a Quote */}
+        <Route path="/request-quote" element={<RequestQuote />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
