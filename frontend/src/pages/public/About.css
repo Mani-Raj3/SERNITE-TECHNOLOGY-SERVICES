@@ -1,0 +1,360 @@
+﻿/* ================================
+   ABOUT HERO
+================================ */
+
+.about-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0 90px;
+  background:
+    radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.12), transparent 30%),
+    linear-gradient(135deg, #f8fafc, #ffffff);
+}
+
+.about-hero-content {
+  max-width: 760px;
+}
+
+.about-tag {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+
+.about-hero h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  letter-spacing: -1.8px;
+  margin-bottom: 24px;
+}
+
+.about-hero-content > p {
+  max-width: 640px;
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.about-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.about-secondary-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  transition: var(--transition);
+}
+
+.about-secondary-link:hover {
+  color: var(--primary);
+}
+
+/* ================================
+   INTRODUCTION
+================================ */
+
+.about-intro-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.about-intro-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 18px;
+  max-width: 620px;
+}
+
+.about-intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.about-intro-card {
+  background: linear-gradient(145deg, #0b1220, #172554);
+  border-radius: 20px;
+  padding: 34px;
+  color: white;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18);
+}
+
+.about-intro-card-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.about-intro-card h3 {
+  color: white;
+  font-size: 26px;
+  margin-bottom: 24px;
+}
+
+.about-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.about-highlights svg {
+  color: #60a5fa;
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ================================
+   MISSION & VISION
+================================ */
+
+.mission-vision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.mission-vision-card {
+  background: white;
+  padding: 34px 30px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: var(--transition);
+}
+
+.mission-vision-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.mission-vision-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 26px;
+  margin-bottom: 22px;
+}
+
+.mission-vision-card h3 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.mission-vision-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ================================
+   CORE VALUES / WHY CHOOSE
+================================ */
+
+.values-grid,
+.about-reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.value-card,
+.about-reason-card {
+  background: white;
+  padding: 28px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: var(--transition);
+}
+
+.value-card:hover,
+.about-reason-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.value-icon,
+.about-reason-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.value-card h3,
+.about-reason-card h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.value-card p,
+.about-reason-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 0;
+}
+
+/* ================================
+   CTA
+================================ */
+
+.about-cta {
+  padding-top: 40px;
+}
+
+.about-cta-card {
+  background: linear-gradient(135deg, #0b1220, #1e3a8a);
+  border-radius: 22px;
+  padding: 45px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  color: white;
+}
+
+.about-cta-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.about-cta-content h2 {
+  color: white;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin-bottom: 14px;
+  max-width: 700px;
+}
+
+.about-cta-content p {
+  color: #cbd5e1;
+  font-size: 15px;
+  max-width: 640px;
+}
+
+.about-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.about-cta-secondary {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.about-cta-secondary:hover {
+  color: #bfdbfe;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+  .about-intro-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .values-grid,
+  .about-reasons-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-cta-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-hero {
+    padding: 75px 0 65px;
+  }
+
+  .about-hero-content {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .about-hero-content > p {
+    margin-inline: auto;
+  }
+
+  .about-hero-actions {
+    justify-content: center;
+  }
+
+  .mission-vision-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-cta-card {
+    padding: 35px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-hero h1 {
+    font-size: 36px;
+    letter-spacing: -1.2px;
+  }
+
+  .about-hero-actions {
+    flex-direction: column;
+  }
+
+  .values-grid,
+  .about-reasons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-intro-card {
+    padding: 26px 20px;
+  }
+
+  .about-cta-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
