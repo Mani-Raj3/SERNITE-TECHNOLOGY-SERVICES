@@ -9,6 +9,7 @@ import Services from "./pages/public/Services";
 import WebDevelopment from "./pages/public/services/WebDevelopment";
 import SoftwareDevelopment from "./pages/public/services/SoftwareDevelopment";
 import MobileAppDevelopment from "./pages/public/services/MobileAppDevelopment";
+import AndroidDevelopment from "./pages/public/services/AndroidDevelopment";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         <Route path="/services/web-development" element={<WebDevelopment />} />
         <Route path="/services/software-development" element={<SoftwareDevelopment />} />
         <Route path="/services/mobile-app-development" element={<MobileAppDevelopment />} />
+        <Route path="/services/android-development" element={<AndroidDevelopment />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
