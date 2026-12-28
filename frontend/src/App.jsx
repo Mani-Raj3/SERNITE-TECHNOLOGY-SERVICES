@@ -6,6 +6,7 @@ import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/public/Home";
 import About from "./pages/public/About";
 import Services from "./pages/public/Services";
+import WebDevelopment from "./pages/public/services/WebDevelopment";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -23,6 +24,9 @@ function App() {
 
         {/* Services Overview */}
         <Route path="/services" element={<Services />} />
+
+        {/* Service Detail Pages */}
+        <Route path="/services/web-development" element={<WebDevelopment />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
