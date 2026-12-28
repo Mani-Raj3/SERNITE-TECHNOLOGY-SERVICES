@@ -22,6 +22,7 @@ import Portfolio from "./pages/public/portfolio/Portfolio";
 import CaseStudy from "./pages/public/portfolio/CaseStudy";
 import Blog from "./pages/public/blog/Blog";
 import BlogDetail from "./pages/public/blog/BlogDetail";
+import Industries from "./pages/public/industries/Industries";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -81,6 +82,9 @@ function App() {
         <Route path="/blog/practical-ai-features-that-improve-business-workflows" element={<BlogDetail slug="practical-ai-features-that-improve-business-workflows" />} />
         <Route path="/blog/accessibility-checks-every-frontend-team-should-make" element={<BlogDetail slug="accessibility-checks-every-frontend-team-should-make" />} />
         <Route path="/blog/why-mern-remains-a-practical-choice-for-saas" element={<BlogDetail slug="why-mern-remains-a-practical-choice-for-saas" />} />
+
+        {/* Industries */}
+        <Route path="/industries" element={<Industries />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
