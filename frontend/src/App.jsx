@@ -7,6 +7,7 @@ import Home from "./pages/public/Home";
 import About from "./pages/public/About";
 import Services from "./pages/public/Services";
 import WebDevelopment from "./pages/public/services/WebDevelopment";
+import SoftwareDevelopment from "./pages/public/services/SoftwareDevelopment";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
 
         {/* Service Detail Pages */}
         <Route path="/services/web-development" element={<WebDevelopment />} />
+        <Route path="/services/software-development" element={<SoftwareDevelopment />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
