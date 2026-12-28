@@ -65,6 +65,7 @@ const Footer = () => {
             <Link to="/">Home</Link>
             <Link to="/about">About Us</Link>
             <Link to="/services">Our Services</Link>
+            <Link to="/technologies">Technologies</Link>
             <Link to="/portfolio">Portfolio</Link>
             <Link to="/projects">Our Projects</Link>
             <Link to="/careers">Careers</Link>

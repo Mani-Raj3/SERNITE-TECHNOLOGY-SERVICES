@@ -16,6 +16,8 @@ import AIMachineLearning from "./pages/public/services/AIMachineLearning";
 import UIUXDesign from "./pages/public/services/UIUXDesign";
 import Ecommerce from "./pages/public/services/Ecommerce";
 import CRMERP from "./pages/public/services/CRMERP";
+import TechnologyOverview from "./pages/public/technologies/TechnologyOverview";
+import TechnologyDetail from "./pages/public/technologies/TechnologyDetail";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -45,6 +47,15 @@ function App() {
         <Route path="/services/ui-ux-design" element={<UIUXDesign />} />
         <Route path="/services/ecommerce" element={<Ecommerce />} />
         <Route path="/services/crm-erp" element={<CRMERP />} />
+
+        {/* Technology Pages */}
+        <Route path="/technologies" element={<TechnologyOverview />} />
+        <Route path="/technologies/mern-stack" element={<TechnologyDetail slug="mern-stack" />} />
+        <Route path="/technologies/react" element={<TechnologyDetail slug="react" />} />
+        <Route path="/technologies/nodejs-express" element={<TechnologyDetail slug="nodejs-express" />} />
+        <Route path="/technologies/mongodb" element={<TechnologyDetail slug="mongodb" />} />
+        <Route path="/technologies/python-java" element={<TechnologyDetail slug="python-java" />} />
+        <Route path="/technologies/aws-cloud" element={<TechnologyDetail slug="aws-cloud" />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />

@@ -395,6 +395,8 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   transition: var(--transition);
+  text-decoration: none;
+  color: inherit;
 }
 
 .technology-card:hover {
@@ -425,6 +427,25 @@
 .technology-card span {
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+.technology-explore {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.technology-explore a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.technology-explore a:hover {
+  color: var(--primary-dark);
 }
 
 /* ================================

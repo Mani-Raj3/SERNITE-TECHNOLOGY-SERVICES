@@ -118,6 +118,10 @@ const Navbar = () => {
                 </Link>
               ))}
 
+              <Link to="/technologies" onClick={closeMenu}>
+                Technologies
+              </Link>
+
             </div>
           </div>
 

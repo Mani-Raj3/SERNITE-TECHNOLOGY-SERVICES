@@ -23,6 +23,7 @@ import {
 import Button from "../../components/common/Button";
 import Container from "../../components/common/Container";
 import SectionHeading from "../../components/common/SectionHeading";
+import { homeTechnologyLinks } from "./technologies/technologyData";
 
 import "./Home.css";
 
@@ -128,7 +129,10 @@ const technologies = [
   { name: "AWS", category: "Cloud", icon: <FiCloud /> },
   { name: "Git", category: "Tools", icon: <FiGitBranch /> },
   { name: "GitHub", category: "Tools", icon: <FiCode /> }
-];
+].map((technology) => ({
+  ...technology,
+  link: homeTechnologyLinks[technology.name]
+}));
 
 const Home = () => {
   return (
@@ -302,15 +306,25 @@ const Home = () => {
 
           <div className="technology-grid">
             {technologies.map((technology) => (
-              <div className="technology-card" key={technology.name}>
+              <Link
+                className="technology-card"
+                to={technology.link}
+                key={technology.name}
+              >
                 <div className="technology-icon">
                   {technology.icon}
                 </div>
 
                 <h3>{technology.name}</h3>
                 <span>{technology.category}</span>
-              </div>
+              </Link>
             ))}
+          </div>
+
+          <div className="technology-explore">
+            <Link to="/technologies">
+              Explore All Technologies <FiArrowUpRight />
+            </Link>
           </div>
         </Container>
       </section>
