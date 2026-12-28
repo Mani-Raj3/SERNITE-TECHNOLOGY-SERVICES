@@ -23,6 +23,7 @@ import CaseStudy from "./pages/public/portfolio/CaseStudy";
 import Blog from "./pages/public/blog/Blog";
 import BlogDetail from "./pages/public/blog/BlogDetail";
 import Industries from "./pages/public/industries/Industries";
+import Careers from "./pages/public/careers/Careers";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -85,6 +86,9 @@ function App() {
 
         {/* Industries */}
         <Route path="/industries" element={<Industries />} />
+
+        {/* Careers */}
+        <Route path="/careers" element={<Careers />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
