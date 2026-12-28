@@ -20,6 +20,8 @@ import TechnologyOverview from "./pages/public/technologies/TechnologyOverview";
 import TechnologyDetail from "./pages/public/technologies/TechnologyDetail";
 import Portfolio from "./pages/public/portfolio/Portfolio";
 import CaseStudy from "./pages/public/portfolio/CaseStudy";
+import Blog from "./pages/public/blog/Blog";
+import BlogDetail from "./pages/public/blog/BlogDetail";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -68,6 +70,17 @@ function App() {
         <Route path="/portfolio/telehealth-mobile-app" element={<CaseStudy slug="telehealth-mobile-app" />} />
         <Route path="/portfolio/cloud-devops-modernization" element={<CaseStudy slug="cloud-devops-modernization" />} />
         <Route path="/portfolio/ai-knowledge-assistant" element={<CaseStudy slug="ai-knowledge-assistant" />} />
+
+        {/* Blog */}
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/choosing-the-right-stack-for-a-modern-web-app" element={<BlogDetail slug="choosing-the-right-stack-for-a-modern-web-app" />} />
+        <Route path="/blog/react-component-architecture-that-scales" element={<BlogDetail slug="react-component-architecture-that-scales" />} />
+        <Route path="/blog/building-secure-nodejs-express-apis" element={<BlogDetail slug="building-secure-nodejs-express-apis" />} />
+        <Route path="/blog/mongodb-data-modeling-lessons-for-growing-apps" element={<BlogDetail slug="mongodb-data-modeling-lessons-for-growing-apps" />} />
+        <Route path="/blog/a-practical-guide-to-aws-deployment-for-small-teams" element={<BlogDetail slug="a-practical-guide-to-aws-deployment-for-small-teams" />} />
+        <Route path="/blog/practical-ai-features-that-improve-business-workflows" element={<BlogDetail slug="practical-ai-features-that-improve-business-workflows" />} />
+        <Route path="/blog/accessibility-checks-every-frontend-team-should-make" element={<BlogDetail slug="accessibility-checks-every-frontend-team-should-make" />} />
+        <Route path="/blog/why-mern-remains-a-practical-choice-for-saas" element={<BlogDetail slug="why-mern-remains-a-practical-choice-for-saas" />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
