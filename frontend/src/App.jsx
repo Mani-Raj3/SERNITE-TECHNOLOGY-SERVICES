@@ -24,6 +24,7 @@ import Blog from "./pages/public/blog/Blog";
 import BlogDetail from "./pages/public/blog/BlogDetail";
 import Industries from "./pages/public/industries/Industries";
 import Careers from "./pages/public/careers/Careers";
+import Contact from "./pages/public/contact/Contact";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -89,6 +90,9 @@ function App() {
 
         {/* Careers */}
         <Route path="/careers" element={<Careers />} />
+
+        {/* Contact */}
+        <Route path="/contact" element={<Contact />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
