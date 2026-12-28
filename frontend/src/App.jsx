@@ -18,6 +18,8 @@ import Ecommerce from "./pages/public/services/Ecommerce";
 import CRMERP from "./pages/public/services/CRMERP";
 import TechnologyOverview from "./pages/public/technologies/TechnologyOverview";
 import TechnologyDetail from "./pages/public/technologies/TechnologyDetail";
+import Portfolio from "./pages/public/portfolio/Portfolio";
+import CaseStudy from "./pages/public/portfolio/CaseStudy";
 import ComingSoon from "./pages/public/ComingSoon";
 
 function App() {
@@ -56,6 +58,16 @@ function App() {
         <Route path="/technologies/mongodb" element={<TechnologyDetail slug="mongodb" />} />
         <Route path="/technologies/python-java" element={<TechnologyDetail slug="python-java" />} />
         <Route path="/technologies/aws-cloud" element={<TechnologyDetail slug="aws-cloud" />} />
+
+        {/* Portfolio & Case Studies */}
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/projects" element={<Portfolio />} />
+        <Route path="/portfolio/saas-analytics-platform" element={<CaseStudy slug="saas-analytics-platform" />} />
+        <Route path="/portfolio/multi-vendor-marketplace" element={<CaseStudy slug="multi-vendor-marketplace" />} />
+        <Route path="/portfolio/enterprise-crm-erp" element={<CaseStudy slug="enterprise-crm-erp" />} />
+        <Route path="/portfolio/telehealth-mobile-app" element={<CaseStudy slug="telehealth-mobile-app" />} />
+        <Route path="/portfolio/cloud-devops-modernization" element={<CaseStudy slug="cloud-devops-modernization" />} />
+        <Route path="/portfolio/ai-knowledge-assistant" element={<CaseStudy slug="ai-knowledge-assistant" />} />
 
         {/* Temporary routes for pages we haven't built yet */}
         <Route path="*" element={<ComingSoon />} />
