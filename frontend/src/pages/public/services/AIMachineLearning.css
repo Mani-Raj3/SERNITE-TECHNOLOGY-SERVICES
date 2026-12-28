@@ -1,0 +1,643 @@
+﻿/* ================================
+   AI & ML HERO
+================================ */
+
+.aiml-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0 90px;
+  background:
+    radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.12), transparent 30%),
+    linear-gradient(135deg, #f8fafc, #ffffff);
+}
+
+.aiml-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.aiml-tag {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+
+.aiml-hero h1 {
+  font-size: clamp(38px, 5vw, 60px);
+  letter-spacing: -1.8px;
+  margin-bottom: 24px;
+}
+
+.aiml-hero-content > p {
+  max-width: 620px;
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.aiml-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.aiml-secondary-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  transition: var(--transition);
+}
+
+.aiml-secondary-link:hover {
+  color: var(--primary);
+}
+
+.aiml-hero-panel {
+  background: linear-gradient(145deg, #0b1220, #172554);
+  border-radius: 22px;
+  padding: 34px;
+  color: white;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18);
+}
+
+.aiml-panel-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.aiml-hero-panel h3 {
+  color: white;
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+
+.aiml-panel-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.aiml-panel-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.aiml-panel-list svg {
+  color: #60a5fa;
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ================================
+   INTRO
+================================ */
+
+.aiml-intro-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.aiml-intro-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 18px;
+  max-width: 620px;
+}
+
+.aiml-intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.aiml-intro-highlight {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+}
+
+.aiml-highlight-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 14px;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.aiml-intro-highlight h3 {
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+
+.aiml-intro-highlight p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.aiml-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.aiml-inline-link:hover {
+  gap: 10px;
+}
+
+/* ================================
+   SOLUTIONS
+================================ */
+
+.aiml-solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.aiml-solution-card {
+  background: white;
+  padding: 28px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: var(--transition);
+}
+
+.aiml-solution-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.aiml-solution-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.aiml-solution-card h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.aiml-solution-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ================================
+   EXPERTISE (AI/ML/GENAI/CHATBOTS/ANALYTICS/VISION-NLP/DEPLOYMENT)
+================================ */
+
+.aiml-expertise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.aiml-expertise-card {
+  background: #f8fafc;
+  padding: 30px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: var(--transition);
+}
+
+.aiml-expertise-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.aiml-expertise-card:hover {
+  transform: translateY(-6px);
+  background: white;
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.aiml-expertise-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: #dbeafe;
+  color: var(--primary);
+  border-radius: 14px;
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.aiml-expertise-card h3 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.aiml-expertise-card > p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.aiml-feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aiml-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.aiml-feature-list svg {
+  color: var(--primary);
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ================================
+   TECHNOLOGIES
+================================ */
+
+.aiml-tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.aiml-tech-card {
+  background: white;
+  padding: 26px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.aiml-tech-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+}
+
+.aiml-tech-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.aiml-tech-card h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.aiml-tech-card span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ================================
+   PROCESS / REASONS
+================================ */
+
+.aiml-process-grid,
+.aiml-reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.aiml-process-card,
+.aiml-reason-card {
+  background: white;
+  padding: 28px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: var(--transition);
+}
+
+.aiml-process-card {
+  background: #f8fafc;
+}
+
+.aiml-process-card:hover,
+.aiml-reason-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: #bfdbfe;
+  background: white;
+}
+
+.aiml-process-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.aiml-process-icon,
+.aiml-reason-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 24px;
+}
+
+.aiml-reason-icon {
+  margin-bottom: 20px;
+}
+
+.aiml-process-number {
+  font-size: 13px;
+  font-weight: 800;
+  color: #93c5fd;
+  letter-spacing: 1px;
+}
+
+.aiml-process-card h3,
+.aiml-reason-card h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.aiml-process-card p,
+.aiml-reason-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ================================
+   FAQ
+================================ */
+
+.aiml-faq-list {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aiml-faq-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.aiml-faq-item.open {
+  border-color: #bfdbfe;
+  box-shadow: var(--shadow-sm);
+}
+
+.aiml-faq-question {
+  width: 100%;
+  padding: 20px 22px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.aiml-faq-question svg {
+  color: var(--primary);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.aiml-faq-answer {
+  display: none;
+  padding: 0 22px 22px;
+}
+
+.aiml-faq-item.open .aiml-faq-answer {
+  display: block;
+}
+
+.aiml-faq-answer p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+  max-width: 760px;
+}
+
+/* ================================
+   CTA
+================================ */
+
+.aiml-cta {
+  padding-top: 40px;
+}
+
+.aiml-cta-card {
+  background: linear-gradient(135deg, #0b1220, #1e3a8a);
+  border-radius: 22px;
+  padding: 45px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  color: white;
+}
+
+.aiml-cta-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.aiml-cta-content h2 {
+  color: white;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin-bottom: 14px;
+  max-width: 700px;
+}
+
+.aiml-cta-content p {
+  color: #cbd5e1;
+  font-size: 15px;
+  max-width: 640px;
+}
+
+.aiml-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.aiml-cta-secondary {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.aiml-cta-secondary:hover {
+  color: #bfdbfe;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+  .aiml-hero-grid,
+  .aiml-intro-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .aiml-solutions-grid,
+  .aiml-process-grid,
+  .aiml-reasons-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aiml-expertise-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aiml-expertise-card:last-child {
+    grid-column: auto;
+  }
+
+  .aiml-tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aiml-cta-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .aiml-expertise-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aiml-hero {
+    padding: 75px 0 65px;
+  }
+
+  .aiml-hero-content {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .aiml-hero-content > p {
+    margin-inline: auto;
+  }
+
+  .aiml-hero-actions {
+    justify-content: center;
+  }
+
+  .aiml-cta-card {
+    padding: 35px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .aiml-hero h1 {
+    font-size: 36px;
+    letter-spacing: -1.2px;
+  }
+
+  .aiml-hero-actions {
+    flex-direction: column;
+  }
+
+  .aiml-solutions-grid,
+  .aiml-tech-grid,
+  .aiml-process-grid,
+  .aiml-reasons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aiml-hero-panel,
+  .aiml-intro-highlight {
+    padding: 26px 20px;
+  }
+
+  .aiml-faq-question {
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .aiml-faq-answer {
+    padding: 0 18px 18px;
+  }
+
+  .aiml-cta-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
+
+
+
