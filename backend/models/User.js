@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { EMAIL_PATTERN, USER_ROLES } from "../config/constants.js";
+import { DEFAULT_USER_ROLE, EMAIL_PATTERN, USER_ROLES } from "../config/constants.js";
 
 const { Schema } = mongoose;
 
@@ -28,7 +28,7 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: USER_ROLES,
-      default: "admin"
+      default: DEFAULT_USER_ROLE
     },
     isActive: {
       type: Boolean,
@@ -37,6 +37,12 @@ const userSchema = new Schema(
     lastLoginAt: {
       type: Date,
       default: null
+    },
+    // Incremented to revoke previously issued JWTs without a token blacklist.
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0
     }
   },
   { timestamps: true }

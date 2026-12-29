@@ -1,6 +1,12 @@
 // Canonical values kept in sync with frontend/src/pages/public data modules.
 
-export const USER_ROLES = ["admin", "editor"];
+export const USER_ROLES = ["user", "editor", "admin"];
+export const DEFAULT_USER_ROLE = "user";
+
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 72;
+export const BCRYPT_SALT_ROUNDS = 12;
+export const AUTH_COOKIE_NAME = "serniteToken";
 
 export const ENQUIRY_TYPES = [
   "General Enquiry",
