@@ -1,13 +1,16 @@
 
 import React, { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
   FiMenu,
   FiX,
   FiChevronDown,
-  FiArrowUpRight
+  FiArrowUpRight,
+  FiLogOut,
+  FiUser
 } from "react-icons/fi";
 
+import { useAuth } from "../../context/AuthContext";
 import Logo from "../common/Logo";
 import "./Navbar.css";
 
@@ -57,10 +60,18 @@ const services = [
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const { user, isAuthenticated, loading, logout } = useAuth();
+  const navigate = useNavigate();
 
   const closeMenu = () => {
     setMenuOpen(false);
     setServicesOpen(false);
+  };
+
+  const handleLogout = async () => {
+    closeMenu();
+    await logout();
+    navigate("/", { replace: true });
   };
 
   return (
@@ -154,16 +165,77 @@ const Navbar = () => {
             Request a Quote
           </Link>
 
+          {/* Mobile Authentication Controls */}
+          {!loading && (
+            <div className="mobile-auth">
+              {isAuthenticated ? (
+                <>
+                  <span className="navbar-user-label" title={user?.email}>
+                    <FiUser aria-hidden="true" />
+                    {user?.name}
+                  </span>
+                  <button
+                    type="button"
+                    className="navbar-logout"
+                    onClick={handleLogout}
+                  >
+                    <FiLogOut aria-hidden="true" />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="navbar-login" onClick={closeMenu}>
+                    Login
+                  </Link>
+                  <Link to="/register" className="navbar-register" onClick={closeMenu}>
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
+
         </nav>
 
-        {/* Desktop CTA */}
-        <Link
-          to="/request-quote"
-          className="navbar-cta"
-        >
-          Get a Quote
-          <FiArrowUpRight />
-        </Link>
+        {/* Desktop Authentication Controls and CTA */}
+        <div className="navbar-actions">
+          {!loading && (
+            isAuthenticated ? (
+              <>
+                <span className="navbar-user-label" title={user?.email}>
+                  <FiUser aria-hidden="true" />
+                  {user?.name}
+                </span>
+                <button
+                  type="button"
+                  className="navbar-logout"
+                  onClick={handleLogout}
+                >
+                  <FiLogOut aria-hidden="true" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="navbar-login">
+                  Login
+                </Link>
+                <Link to="/register" className="navbar-register">
+                  Register
+                </Link>
+              </>
+            )
+          )}
+
+          <Link
+            to="/request-quote"
+            className="navbar-cta"
+          >
+            Get a Quote
+            <FiArrowUpRight />
+          </Link>
+        </div>
 
         {/* Mobile Toggle */}
         <button

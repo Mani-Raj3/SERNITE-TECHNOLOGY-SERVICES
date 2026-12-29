@@ -2,6 +2,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
+import AuthLayout from "./layouts/AuthLayout";
 
 import Home from "./pages/public/Home";
 import ComingSoon from "./pages/public/ComingSoon";
@@ -29,6 +30,8 @@ const Careers = lazy(() => import("./pages/public/careers/Careers"));
 const Contact = lazy(() => import("./pages/public/contact/Contact"));
 const RequestQuote = lazy(() => import("./pages/public/requestQuote/RequestQuote"));
 const FAQs = lazy(() => import("./pages/public/faqs/FAQs"));
+const Login = lazy(() => import("./pages/auth/Login"));
+const Register = lazy(() => import("./pages/auth/Register"));
 
 function App() {
   return (
@@ -114,6 +117,12 @@ function App() {
           {/* Fallback for unknown routes */}
           <Route path="*" element={<ComingSoon />} />
 
+        </Route>
+
+        {/* Authentication Layout */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
         </Route>
 
       </Routes>

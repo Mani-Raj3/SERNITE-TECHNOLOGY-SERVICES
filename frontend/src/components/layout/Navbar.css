@@ -97,6 +97,86 @@
   border-radius: 0;
 }
 
+/* Authentication controls */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.navbar-login,
+.navbar-register {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.navbar-login {
+  color: var(--text-primary);
+}
+
+.navbar-login:hover {
+  color: var(--primary);
+}
+
+.navbar-register {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--primary);
+}
+
+.navbar-register:hover {
+  border-color: var(--primary);
+  background: #EFF6FF;
+}
+
+.navbar-user-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar-user-label svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.navbar-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.navbar-logout:hover,
+.navbar-logout:focus-visible {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #FEF2F2;
+}
+
+.mobile-auth {
+  display: none;
+}
+
 /* Quote button */
 .navbar-cta {
   display: inline-flex;
@@ -135,6 +215,14 @@
 
   .navbar-cta {
     padding: 10px 13px;
+  }
+
+  .navbar-actions {
+    gap: 10px;
+  }
+
+  .navbar-user-label {
+    max-width: 110px;
   }
 }
 
@@ -213,5 +301,50 @@
     border-radius: 8px;
     margin-top: 15px;
     padding: 13px !important;
+  }
+
+  .navbar-actions > .navbar-login,
+  .navbar-actions > .navbar-register,
+  .navbar-actions > .navbar-user-label,
+  .navbar-actions > .navbar-logout {
+    display: none;
+  }
+
+  .mobile-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-auth > a,
+  .mobile-auth > button {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 12px !important;
+  }
+
+  .mobile-auth .navbar-login,
+  .mobile-auth .navbar-logout {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text-primary);
+  }
+
+  .mobile-auth .navbar-register {
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: var(--primary);
+  }
+
+  .mobile-auth .navbar-user-label {
+    max-width: 100%;
+    justify-content: center;
+    font-size: 15px;
+    padding: 6px 0;
   }
 }
