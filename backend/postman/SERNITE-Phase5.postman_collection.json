@@ -1,0 +1,1953 @@
+{
+  "info": {
+    "name": "SERNITE - Phase 5 Authentication",
+    "description": "Complete Postman Collection v2.1 for Phase 5 Authentication (public registration, login with JWT HttpOnly cookie, /me, logout with tokenVersion revocation, authorization middleware, security tests) plus Phase 4 regression checks.\n\nSetup:\n1. Import SERNITE-Phase5.postman_environment.json (contains only safe local dummy placeholders).\n2. Start the backend: cd backend && npm start (http://localhost:8000).\n3. Run folders in order. Register {{testEmail}} in the Registration folder before Login.\n4. For role authorization tests, start the isolated harness: node backend/postman/auth-role-harness.mjs (http://localhost:8011). It is NOT part of the production app.\n5. HttpOnly cookies are handled by Postman's cookie manager (serniteToken); test scripts only assert response status/body and Set-Cookie flags and never read HttpOnly cookies from the cookie jar.\n6. Optional JWT placeholder variables can be replaced with locally signed tokens generated with your local .env JWT_SECRET; never commit real JWTs, admin passwords, or secrets.\n\nRequests: 55 across 7 folders.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Local backend URL"
+    },
+    {
+      "key": "roleHarnessUrl",
+      "value": "http://localhost:8011",
+      "type": "string",
+      "description": "Isolated role-authorization test harness URL"
+    },
+    {
+      "key": "testName",
+      "value": "Postman Test User",
+      "type": "string"
+    },
+    {
+      "key": "testEmail",
+      "value": "postman.p5.user@example.com",
+      "type": "string"
+    },
+    {
+      "key": "testPassword",
+      "value": "TestPassword123!",
+      "type": "string",
+      "description": "Safe dummy local password only"
+    },
+    {
+      "key": "invalidToken",
+      "value": "not-a-valid-jwt",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication – Registration",
+      "description": "Public user registration. Run the first request before Duplicate Email so {{registrationEmail}} is set. New accounts always receive role 'user'. Postman's cookie manager is NOT used here (registration does not log in).",
+      "item": [
+        {
+          "name": "Valid User Registration",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('registrationEmail', 'sernite.p5.' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Message is Registration successful', () => pm.expect(pm.response.json().message).to.eql('Registration successful'));",
+                  "pm.test('Role is always user', () => pm.expect(pm.response.json().user.role).to.eql('user'));",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Duplicate email message', () => pm.expect(pm.response.json().message).to.include('already exists'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"not-an-email\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for email', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'email')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Name",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sernite.p5.missingname@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for name', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'name')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"sernite.p5.missingpass@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for password', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'password')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weak Password (below 8 characters)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"sernite.p5.weak@example.com\",\n  \"password\": \"Pass1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for password', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'password')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Password Without Letter or Number",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"sernite.p5.noletter@example.com\",\n  \"password\": \"12345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for password', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'password')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Password Above 72 Characters",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"sernite.p5.long@example.com\",\n  \"password\": \"A1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for password', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'password')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attempt to Register as Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{roleAdminEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roleAdminEmail', 'sernite.p5.roleadmin.' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Submitted admin role is ignored; stored role is user', () => pm.expect(pm.response.json().user.role).to.eql('user'));",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attempt to Register as Editor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{roleEditorEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"editor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roleEditorEmail', 'sernite.p5.roleeditor.' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Submitted editor role is ignored; stored role is user', () => pm.expect(pm.response.json().user.role).to.eql('user'));",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication – Login",
+      "description": "Login sets the HttpOnly serniteToken cookie managed by Postman's cookie manager. Do not read HttpOnly cookies with JavaScript test scripts; assertions only inspect response status, JSON body, and Set-Cookie flags. Register {{testEmail}} first using the Registration folder.",
+      "item": [
+        {
+          "name": "Valid Admin Login (if configured)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Run BEFORE Valid User Login so the user's cookie is the last one stored in Postman's cookie manager for the Current User and Logout folders.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (isPlaceholder(pm.collectionVariables.get('adminEmail')) || isPlaceholder(pm.collectionVariables.get('adminPassword'))) {",
+                  "  pm.test('Admin credentials not configured -> placeholder request returns 401', () => pm.response.to.have.status(401));",
+                  "} else {",
+                  "  pm.test('Admin login returns 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('Authenticated role is admin', () => pm.expect(pm.response.json().user.role).to.eql('admin'));",
+                  "  pm.test('HttpOnly cookie is issued', () => pm.expect(pm.response.headers.get('Set-Cookie') || '').to.include('HttpOnly'));",
+                  "}",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valid User Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Message is Login successful', () => pm.expect(pm.response.json().message).to.eql('Login successful'));",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});",
+                  "pm.test('HttpOnly serniteToken cookie is issued by the server', () => {",
+                  "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "  pm.expect(setCookie).to.include('serniteToken=');",
+                  "  pm.expect(setCookie).to.include('HttpOnly');",
+                  "});",
+                  "pm.test('Cookie uses SameSite=Lax and Path=/', () => {",
+                  "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "  pm.expect(setCookie).to.include('SameSite=Lax');",
+                  "  pm.expect(setCookie).to.include('Path=/');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"WrongPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Generic invalid credentials message', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sernite.p5.unknown@example.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Same generic message as invalid password', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for email', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'email')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bad-email\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for email', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'email')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Field error for password', () => {",
+                  "  const errors = pm.response.json().errors || [];",
+                  "  pm.expect(errors.some((e) => e.field === 'password')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inactive User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inactiveEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('No JWT cookie issued for inactive user', () => pm.expect(pm.response.headers.get('Set-Cookie') || '').to.not.include('serniteToken='));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication – Current User",
+      "description": "GET /api/auth/me. The first request relies on the HttpOnly cookie stored by Postman's cookie manager after a successful login. Negative token requests pass an explicit Cookie header so the stored cookie is overridden. Placeholder JWT variables produce malformed-token 401s out of the box; replace them with locally signed tokens to exercise exact expiry/issuer/revocation paths.",
+      "item": [
+        {
+          "name": "GET /api/auth/me with Valid Cookie",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/me without Authentication",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{invalidToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expired Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{expiredToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong Issuer Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{wrongIssuerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nonexistent User Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{nonexistentUserToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoked Token (tokenVersion mismatch)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{revokedToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inactive User Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken={{inactiveUserToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication – Logout",
+      "description": "POST /api/auth/logout requires authentication, increments User.tokenVersion to revoke all previously issued JWTs, and clears the serniteToken cookie. Run in order after Login / Current User, then finish with New Login After Logout to restore a valid cookie for later folders.",
+      "item": [
+        {
+          "name": "Successful Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Logout message', () => pm.expect(pm.response.json().message).to.eql('Logged out successfully'));",
+                  "pm.test('Logout clears the serniteToken cookie', () => {",
+                  "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "  pm.expect(setCookie).to.include('serniteToken=;');",
+                  "  pm.expect(setCookie.match(/Max-Age=0|Expires=Thu, 01 Jan 1970/)).to.not.be.null;",
+                  "  pm.expect(setCookie).to.include('HttpOnly');",
+                  "  pm.expect(setCookie).to.include('SameSite=Lax');",
+                  "});",
+                  "pm.test('Response contains no JWT or passwordHash', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Old Cookie After Logout",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reuse Revoked Token for Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Old Bearer Token After Logout",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{oldBearerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New Login After Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});",
+                  "pm.test('HttpOnly serniteToken cookie is issued by the server', () => {",
+                  "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "  pm.expect(setCookie).to.include('serniteToken=');",
+                  "  pm.expect(setCookie).to.include('HttpOnly');",
+                  "});",
+                  "pm.test('Cookie uses SameSite=Lax and Path=/', () => {",
+                  "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "  pm.expect(setCookie).to.include('SameSite=Lax');",
+                  "  pm.expect(setCookie).to.include('Path=/');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/me with New Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.expect(user).to.be.an('object');",
+                  "  pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});",
+                  "pm.test('Response never contains passwordHash or token', () => {",
+                  "  const text = pm.response.text();",
+                  "  pm.expect(text).to.not.include('passwordHash');",
+                  "  pm.expect(text).to.not.include('\"token\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication – Authorization",
+      "description": "Role-based middleware tests run against a SEPARATE isolated harness: `node backend/postman/auth-role-harness.mjs` (port 8011). No demonstration or dashboard routes are added to the production server. Set {{adminBearerToken}} and {{editorBearerToken}} to locally signed JWTs to exercise admin/editor cases; the 'user' cases use the HttpOnly cookie jar from New Login After Logout. Placeholder Bearer tokens yield 401 so scripts remain safe until configured.",
+      "item": [
+        {
+          "name": "Harness Health",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Allowed on Admin-Only",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/admin-only",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminBearerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (isPlaceholder(pm.collectionVariables.get('adminBearerToken'))) {",
+                  "  pm.test('Admin token not configured -> 401', () => pm.response.to.have.status(401));",
+                  "} else {",
+                  "  pm.test('Admin allowed -> 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('Role is admin', () => pm.expect(pm.response.json().user.role).to.eql('admin'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editor Denied on Admin-Only",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/admin-only",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{editorBearerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (isPlaceholder(pm.collectionVariables.get('editorBearerToken'))) {",
+                  "  pm.test('Editor token not configured -> 401', () => pm.response.to.have.status(401));",
+                  "} else {",
+                  "  pm.test('Editor denied -> 403', () => pm.response.to.have.status(403));",
+                  "  pm.test('Forbidden message', () => pm.expect(pm.response.json().message).to.eql('You do not have permission to access this resource'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User Denied on Admin-Only (cookie)",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/admin-only"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Forbidden message', () => pm.expect(pm.response.json().message).to.eql('You do not have permission to access this resource'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editor Allowed on Editor-or-Admin",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/editor-or-admin",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{editorBearerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (isPlaceholder(pm.collectionVariables.get('editorBearerToken'))) {",
+                  "  pm.test('Editor token not configured -> 401', () => pm.response.to.have.status(401));",
+                  "} else {",
+                  "  pm.test('Editor allowed -> 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('Role is editor', () => pm.expect(pm.response.json().user.role).to.eql('editor'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User Denied on Editor-or-Admin (cookie)",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/editor-or-admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Forbidden message', () => pm.expect(pm.response.json().message).to.eql('You do not have permission to access this resource'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unauthenticated Request",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/admin-only",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "req.user Contains Only Safe Keys",
+          "request": {
+            "method": "GET",
+            "url": "{{roleHarnessUrl}}/req-user-keys"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('req.user keys are id, name, email, role only', () => pm.expect(pm.response.json().keys).to.eql(['email', 'id', 'name', 'role']));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication – Security Tests",
+      "description": "Bearer token handling, cookie-vs-Bearer priority, and login rate limiting (10 attempts / 15 min per IP). Run 'Login Rate Limiter (429)' last or in a fresh 15-minute window because it intentionally exhausts the login limiter.",
+      "item": [
+        {
+          "name": "Invalid Bearer Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt.token"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Unauthorized response', () => {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().message).to.eql('Not authorized to access this route');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valid Bearer Token (if configured)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "serniteToken="
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{validBearerToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (isPlaceholder(pm.collectionVariables.get('validBearerToken'))) {",
+                  "  pm.test('Bearer token not configured -> 401', () => pm.response.to.have.status(401));",
+                  "} else {",
+                  "  pm.test('Valid Bearer token -> 200', () => pm.response.to.have.status(200));",
+                  "  pm.test('Safe user DTO', () => pm.expect(Object.keys(pm.response.json().user).sort()).to.eql(['email', 'id', 'name', 'role']));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cookie Priority Over Bearer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminBearerToken}}"
+              }
+            ]
+          },
+          "description": "Uses the HttpOnly cookie from Postman's cookie manager. When {{adminBearerToken}} is configured, the response must still be the cookie's user role.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('User DTO contains only id, name, email, role', () => {",
+                  "const isPlaceholder = (value) => !value || value.startsWith('REPLACE_WITH_');",
+                  "if (!isPlaceholder(pm.collectionVariables.get('adminBearerToken'))) {",
+                  "  pm.test('Cookie takes priority over Bearer header', () => pm.expect(pm.response.json().user.role).to.eql('user'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Rate Limiter (429 after threshold)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"WrongPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = pm.variables.replaceIn('{{baseUrl}}/api/auth/login');",
+                  "for (let i = 0; i < 11; i++) {",
+                  "  pm.sendRequest({",
+                  "    url,",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'Cookie': 'serniteToken=' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.replaceIn('{{testEmail}}'), password: 'WrongPassword123' }) }",
+                  "  }, () => {});",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 429', () => pm.response.to.have.status(429));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Rate limiter message', () => pm.expect(pm.response.json().message).to.eql('Too many login attempts. Please try again later.'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 – Regression Tests",
+      "description": "Unchanged Phase 4 public endpoints: welcome, health, contact, quotes, and career applications (valid + invalid payloads).",
+      "item": [
+        {
+          "name": "Welcome API",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check (MongoDB connected)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Database is connected', () => pm.expect(pm.response.json().database).to.eql('connected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown Route (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/does-not-exist"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Contact Enquiry - Valid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"phone\": \"+1 555 010 2233\",\n  \"company\": \"Example Co\",\n  \"enquiryType\": \"Project / Service Enquiry\",\n  \"message\": \"We would like to discuss a full-stack MERN product with reporting dashboards.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Returns enquiry id', () => pm.expect(pm.response.json().data.id).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Contact Enquiry - Invalid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"enquiryType\": \"Invalid Type\",\n  \"message\": \"Short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Quote Request - Valid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/quotes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"projectType\": \"New Product / Website\",\n  \"services\": [\n    \"Web Development\",\n    \"Cloud Computing\"\n  ],\n  \"budget\": \"$15,000 - $50,000\",\n  \"timeline\": \"1 - 3 months\",\n  \"requirements\": \"We need a responsive React and Node.js platform with reporting and cloud deployment.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Quote Request - Invalid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/quotes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"bad\",\n  \"projectType\": \"Unknown\",\n  \"services\": [],\n  \"requirements\": \"Too short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Application - Valid JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/careers/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"Frontend Engineer\",\n  \"portfolio\": \"https://example.com/alex\",\n  \"message\": \"I have built responsive React applications with accessible components and clean CSS.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('No resume uploaded', () => pm.expect(pm.response.json().data.resumeUploaded).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Application - Invalid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/careers/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"bad\",\n  \"role\": \"Unknown Role\",\n  \"portfolio\": \"ftp://invalid\",\n  \"message\": \"Short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Application - Multipart Resume (select a PDF/DOC/DOCX file)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/careers/applications",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Alex Morgan",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "alex@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "Frontend Engineer",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "I have built responsive React applications with accessible components and clean CSS.",
+                  "type": "text"
+                },
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Success is true', () => pm.expect(pm.response.json().success).to.be.true);",
+                  "pm.test('Resume uploaded', () => pm.expect(pm.response.json().data.resumeUploaded).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON Payload",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{invalid json"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);",
+                  "pm.test('Invalid JSON message', () => pm.expect(pm.response.json().message).to.include('Invalid JSON'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
