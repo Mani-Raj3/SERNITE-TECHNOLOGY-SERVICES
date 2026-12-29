@@ -31,4 +31,18 @@ export const registerValidationRules = [
     .withMessage("Password must be 72 bytes or fewer.")
 ];
 
+export const loginValidationRules = [
+  body("email")
+    .trim()
+    .toLowerCase()
+    .matches(EMAIL_PATTERN)
+    .withMessage("Please enter a valid email address."),
+  body("password")
+    .isString()
+    .withMessage("Password is required.")
+    .bail()
+    .notEmpty()
+    .withMessage("Password is required.")
+];
+
 export default registerValidationRules;

@@ -17,7 +17,7 @@ export const getJwtMaxAgeMs = () => {
 export const getAuthCookieOptions = () => ({
   httpOnly: true,
   secure: env.nodeEnv === "production",
-  sameSite: env.nodeEnv === "production" ? "strict" : "lax",
+  sameSite: "lax",
   path: "/",
   maxAge: getJwtMaxAgeMs()
 });
@@ -25,7 +25,7 @@ export const getAuthCookieOptions = () => ({
 export const clearAuthCookieOptions = () => ({
   httpOnly: true,
   secure: env.nodeEnv === "production",
-  sameSite: env.nodeEnv === "production" ? "strict" : "lax",
+  sameSite: "lax",
   path: "/"
 });
 
