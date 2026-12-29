@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "SERNITE - Phase 4 Backend Foundation",
+    "description": "API verification collection for MongoDB connection, public form endpoints, validation, file upload, and error handling. Import into Postman and run against the local backend (npm start).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Basics",
+      "item": [
+        {
+          "name": "Welcome API",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success payload', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check (MongoDB connected)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Database is connected', () => pm.expect(pm.response.json().database).to.eql('connected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown Route (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/does-not-exist"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error payload', () => pm.expect(pm.response.json().success).to.be.false);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contact Enquiries",
+      "item": [
+        {
+          "name": "Create Contact Enquiry - Valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/contact",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"phone\": \"+1 555 010 2233\",\n  \"company\": \"Example Co\",\n  \"enquiryType\": \"Project / Service Enquiry\",\n  \"message\": \"We would like to discuss a full-stack MERN product with reporting dashboards.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns enquiry id', () => pm.expect(pm.response.json().data.id).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Contact Enquiry - Invalid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/contact",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"enquiryType\": \"Invalid Type\",\n  \"message\": \"Short\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns field errors', () => pm.expect(pm.response.json().errors.length).to.be.at.least(4));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quote Requests",
+      "item": [
+        {
+          "name": "Create Quote Request - Valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/quotes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"projectType\": \"New Product / Website\",\n  \"services\": [\"Web Development\", \"Cloud Computing\"],\n  \"budget\": \"$15,000 - $50,000\",\n  \"timeline\": \"1 - 3 months\",\n  \"requirements\": \"We need a responsive React and Node.js platform with reporting and cloud deployment.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns selected services', () => pm.expect(pm.response.json().data.services).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Quote Request - Invalid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/quotes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"bad\",\n  \"projectType\": \"Unknown\",\n  \"services\": [],\n  \"requirements\": \"Too short\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns field errors', () => pm.expect(pm.response.json().errors.length).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Career Applications",
+      "item": [
+        {
+          "name": "Create Application - Valid JSON",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/careers/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"Frontend Engineer\",\n  \"portfolio\": \"https://example.com/alex\",\n  \"message\": \"I have built responsive React applications with accessible components and clean CSS.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('No resume uploaded', () => pm.expect(pm.response.json().data.resumeUploaded).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Application - Invalid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/careers/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"bad\",\n  \"role\": \"Unknown Role\",\n  \"portfolio\": \"ftp://invalid\",\n  \"message\": \"Short\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns field errors', () => pm.expect(pm.response.json().errors.length).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Application - Multipart Resume (select a PDF/DOC/DOCX file)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/careers/applications",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Alex Morgan", "type": "text" },
+                { "key": "email", "value": "alex@example.com", "type": "text" },
+                { "key": "role", "value": "Frontend Engineer", "type": "text" },
+                { "key": "message", "value": "I have built responsive React applications with accessible components and clean CSS.", "type": "text" },
+                { "key": "resume", "type": "file", "src": [] }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Resume uploaded', () => pm.expect(pm.response.json().data.resumeUploaded).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "item": [
+        {
+          "name": "Malformed JSON Payload",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/contact",
+            "body": {
+              "mode": "raw",
+              "raw": "{invalid json"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Invalid JSON message', () => pm.expect(pm.response.json().message).to.include('Invalid JSON'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
