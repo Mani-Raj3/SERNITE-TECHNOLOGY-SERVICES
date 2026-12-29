@@ -1,6 +1,12 @@
 import { Router } from "express";
-import { loginUser, registerUser } from "../controllers/authController.js";
+import {
+  getMe,
+  loginUser,
+  logoutUser,
+  registerUser
+} from "../controllers/authController.js";
 import { loginRateLimiter, registerRateLimiter } from "../middleware/authLimiter.js";
+import { protect } from "../middleware/auth.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import {
   loginValidationRules,
@@ -24,5 +30,9 @@ router.post(
   validateRequest,
   loginUser
 );
+
+router.get("/me", protect, getMe);
+
+router.post("/logout", protect, logoutUser);
 
 export default router;

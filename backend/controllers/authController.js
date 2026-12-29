@@ -1,4 +1,8 @@
-import { AUTH_COOKIE_NAME, getAuthCookieOptions } from "../config/cookie.js";
+import {
+  AUTH_COOKIE_NAME,
+  clearAuthCookieOptions,
+  getAuthCookieOptions
+} from "../config/cookie.js";
 import { DEFAULT_USER_ROLE } from "../config/constants.js";
 import User from "../models/User.js";
 import { comparePassword, hashPassword, toSafeUser } from "../utils/authUtils.js";
@@ -74,6 +78,29 @@ export const loginUser = asyncHandler(async (req, res) => {
     success: true,
     message: "Login successful",
     user: toSafeUser(user)
+  });
+});
+
+export const getMe = asyncHandler(async (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: toSafeUser(req.user)
+  });
+});
+
+export const logoutUser = asyncHandler(async (req, res) => {
+  // Increment tokenVersion before reporting success so previously issued JWTs
+  // are revoked immediately; any DB failure propagates to the error handler.
+  await User.updateOne(
+    { _id: req.user.id },
+    { $inc: { tokenVersion: 1 } }
+  );
+
+  res.clearCookie(AUTH_COOKIE_NAME, clearAuthCookieOptions());
+
+  res.status(200).json({
+    success: true,
+    message: "Logged out successfully"
   });
 });
 
