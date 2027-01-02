@@ -21,7 +21,7 @@ const getSafeDestination = (locationState) => {
   ) {
     return pathname;
   }
-  return "/";
+  return "/dashboard";
 };
 
 const Login = () => {

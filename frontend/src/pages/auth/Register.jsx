@@ -71,7 +71,7 @@ const Register = () => {
       try {
         // Google sign-in issues an authenticated HttpOnly cookie immediately.
         await googleLogin(idToken);
-        navigate("/", { replace: true });
+        navigate("/dashboard", { replace: true });
       } catch (error) {
         setFormError(error.message || "Google sign-in failed. Please try again.");
       } finally {

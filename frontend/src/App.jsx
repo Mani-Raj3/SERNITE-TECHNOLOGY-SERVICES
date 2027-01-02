@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 
 import Home from "./pages/public/Home";
 import ComingSoon from "./pages/public/ComingSoon";
@@ -32,6 +33,7 @@ const RequestQuote = lazy(() => import("./pages/public/requestQuote/RequestQuote
 const FAQs = lazy(() => import("./pages/public/faqs/FAQs"));
 const Login = lazy(() => import("./pages/auth/Login"));
 const Register = lazy(() => import("./pages/auth/Register"));
+const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
 
 function App() {
   return (
@@ -101,6 +103,16 @@ function App() {
 
           {/* FAQs */}
           <Route path="/faqs" element={<FAQs />} />
+
+          {/* User Dashboard (protected) */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Fallback for unknown routes */}
           <Route path="*" element={<ComingSoon />} />
