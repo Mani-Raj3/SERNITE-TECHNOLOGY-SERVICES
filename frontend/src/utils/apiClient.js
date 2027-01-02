@@ -13,6 +13,16 @@ const apiClient = axios.create({
 
 // Authentication uses an HttpOnly cookie managed by the browser.
 // No request interceptor attaches or stores JWT tokens anywhere.
+// Let the browser/axios set multipart boundaries for FormData uploads.
+apiClient.interceptors.request.use((config) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    if (config.headers) {
+      delete config.headers["Content-Type"];
+      delete config.headers["content-type"];
+    }
+  }
+  return config;
+});
 const getSafeErrorMessage = (error) => {
   if (!error?.response) {
     return "Unable to reach the server. Please check your connection and try again.";
@@ -33,7 +43,9 @@ const getSafeErrorMessage = (error) => {
     const firstFieldError = Array.isArray(data?.errors)
       ? data.errors.find((item) => typeof item?.message === "string")?.message
       : null;
-    return firstFieldError || "Please check the information you entered and try again.";
+    if (firstFieldError) return firstFieldError;
+    if (looksSafe) return serverMessage;
+    return "Please check the information you entered and try again.";
   }
 
   if (status === 401) {
@@ -46,6 +58,10 @@ const getSafeErrorMessage = (error) => {
 
   if (status === 409) {
     return looksSafe ? serverMessage : "This record already exists.";
+  }
+
+  if (status === 413) {
+    return looksSafe ? serverMessage : "The uploaded file is too large. Please use a smaller file.";
   }
 
   if (status === 429) {

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
+  FiAlertCircle,
   FiCheckCircle,
   FiLayers,
   FiMail,
@@ -11,6 +12,7 @@ import {
 import Button from "../../../components/common/Button";
 import Container from "../../../components/common/Container";
 import SectionHeading from "../../../components/common/SectionHeading";
+import apiClient from "../../../utils/apiClient";
 
 import {
   benefits,
@@ -72,10 +74,15 @@ const Careers = () => {
   const [activeDepartment, setActiveDepartment] = useState("All");
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const [resumeFile, setResumeFile] = useState(null);
   const [resumeError, setResumeError] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | submitting | success
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null);
   const formRef = useRef(null);
   const nameInputRef = useRef(null);
+  const resumeInputRef = useRef(null);
+  const successRef = useRef(null);
 
   const filteredRoles =
     activeDepartment === "All"
@@ -89,12 +96,14 @@ const Careers = () => {
     if (errors[name]) {
       setErrors((current) => ({ ...current, [name]: "" }));
     }
+    if (submitError) setSubmitError("");
   };
 
   const handleResumeChange = (event) => {
     const file = event.target.files?.[0];
 
     if (!file) {
+      setResumeFile(null);
       setForm((current) => ({ ...current, resumeName: "" }));
       setResumeError("");
       return;
@@ -112,6 +121,7 @@ const Careers = () => {
       ].includes(file.type);
 
     if (!hasValidExtension || !hasValidType) {
+      setResumeFile(null);
       setForm((current) => ({ ...current, resumeName: "" }));
       setResumeError("Please choose a PDF, DOC, or DOCX resume file.");
       event.target.value = "";
@@ -119,42 +129,102 @@ const Careers = () => {
     }
 
     if (file.size > maxResumeBytes) {
+      setResumeFile(null);
       setForm((current) => ({ ...current, resumeName: "" }));
       setResumeError("Resume file must be 5 MB or smaller.");
       event.target.value = "";
       return;
     }
 
+    setResumeFile(file);
     setForm((current) => ({ ...current, resumeName: file.name }));
     setResumeError("");
+    if (submitError) setSubmitError("");
   };
 
   const applyForRole = (roleTitle) => {
     setSubmitted(null);
+    setStatus("idle");
+    setSubmitError("");
     setForm((current) => ({ ...current, role: roleTitle }));
     setErrors((current) => ({ ...current, role: "" }));
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     nameInputRef.current?.focus({ preventScroll: true });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (status === "submitting") return;
+
     const validationErrors = validateForm(form);
     setErrors(validationErrors);
+    setSubmitError("");
 
     if (Object.keys(validationErrors).length > 0 || resumeError) {
       return;
     }
 
-    setSubmitted({ ...form });
-    setForm(initialForm);
-    setResumeError("");
+    setStatus("submitting");
+
+    try {
+      const payload = new FormData();
+      payload.append("name", form.name.trim());
+      payload.append("email", form.email.trim().toLowerCase());
+      payload.append("phone", form.phone.trim());
+      payload.append("role", form.role);
+      payload.append("portfolio", form.portfolio.trim());
+      payload.append("message", form.message.trim());
+      if (resumeFile) {
+        payload.append("resume", resumeFile);
+      }
+
+      const response = await apiClient.post("/careers/applications", payload);
+
+      if (response?.status === 201 || response?.data?.success) {
+        setSubmitted({
+          name: form.name.trim(),
+          role: form.role,
+          email: form.email.trim().toLowerCase(),
+          resumeName: form.resumeName
+        });
+        setForm(initialForm);
+        setResumeFile(null);
+        setErrors({});
+        setResumeError("");
+        setSubmitError("");
+        setStatus("success");
+        if (resumeInputRef.current) resumeInputRef.current.value = "";
+        setTimeout(() => {
+          successRef.current?.focus();
+        }, 0);
+        return;
+      }
+
+      setStatus("idle");
+      setSubmitError("Something went wrong. Please try again shortly.");
+    } catch (error) {
+      const nextFieldErrors = {};
+      if (Array.isArray(error?.fieldErrors)) {
+        error.fieldErrors.forEach((item) => {
+          if (item?.field && item?.message && !nextFieldErrors[item.field]) {
+            nextFieldErrors[item.field] = item.message;
+          }
+        });
+      }
+      if (Object.keys(nextFieldErrors).length > 0) {
+        setErrors((current) => ({ ...current, ...nextFieldErrors }));
+      }
+      setSubmitError(error?.message || "Something went wrong. Please try again shortly.");
+      setStatus("idle");
+    }
   };
 
   const startAnotherApplication = () => {
     setSubmitted(null);
     setErrors({});
     setResumeError("");
+    setSubmitError("");
+    setStatus("idle");
   };
 
   return (
@@ -457,16 +527,14 @@ const Careers = () => {
 
             <div className="careers-form-card">
               {submitted ? (
-                <div className="careers-success" role="status">
+                <div className="careers-success" role="status" aria-live="polite" tabIndex={-1} ref={successRef}>
                   <div className="careers-success-icon">
                     <FiCheckCircle />
                   </div>
-                  <h3>Application details validated</h3>
+                  <h3>Application received</h3>
                   <p>
-                    Thanks, {submitted.name}. Your application details passed
-                    frontend validation. This website does not send or store
-                    applications yet—backend submission will be connected in a
-                    later phase.
+                    Thanks, {submitted.name}. Your application has been received by SERNITE.
+                    Our team will review your details and get back to you if there is a match.
                   </p>
                   <ul>
                     <li>
@@ -481,7 +549,7 @@ const Careers = () => {
                       </li>
                     )}
                   </ul>
-                  <Button onClick={startAnotherApplication}>
+                  <Button type="button" onClick={startAnotherApplication}>
                     Submit Another Application
                   </Button>
                 </div>
@@ -494,6 +562,12 @@ const Careers = () => {
                   </p>
 
                   <form onSubmit={handleSubmit} noValidate>
+                    {submitError && (
+                      <div className="careers-form-error" role="alert" aria-live="assertive">
+                        <FiAlertCircle aria-hidden="true" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
                     <div className="careers-form-grid">
                       <div className="careers-field">
                         <label htmlFor="careers-name">Full Name *</label>
@@ -613,6 +687,7 @@ const Careers = () => {
                           Resume (optional: PDF, DOC, DOCX up to 5 MB)
                         </label>
                         <input
+                          ref={resumeInputRef}
                           id="careers-resume"
                           name="resume"
                           type="file"
@@ -661,22 +736,24 @@ const Careers = () => {
                     </div>
 
                     <div className="careers-form-actions">
-                      <Button type="submit" variant="primary">
-                        Validate Application <FiArrowUpRight />
+                      <Button type="submit" variant="primary" disabled={status === "submitting"}>
+                        {status === "submitting" ? "Submitting..." : "Submit Application"} <FiArrowUpRight />
                       </Button>
-                      <Button type="button" variant="outline" onClick={() => {
+                      <Button type="button" variant="outline" disabled={status === "submitting"} onClick={() => {
                         setForm(initialForm);
+                        setResumeFile(null);
                         setErrors({});
                         setResumeError("");
+                        setSubmitError("");
+                        setStatus("idle");
+                        if (resumeInputRef.current) resumeInputRef.current.value = "";
                       }}>
                         Clear Form
                       </Button>
                     </div>
 
                     <p className="careers-form-note">
-                      Frontend-only form: validation happens in your browser.
-                      No application data is transmitted or stored until backend
-                      integration is added in a later phase.
+                      Your information is used only to review your application. Resume uploads are optional and must be PDF, DOC, or DOCX (max 5 MB).
                     </p>
                   </form>
                 </>
