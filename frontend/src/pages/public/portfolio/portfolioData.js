@@ -514,3 +514,121 @@ export const caseStudies = [
 
 export const getCaseStudy = (slug) =>
   caseStudies.find((study) => study.slug === slug);
+
+export const portfolioIconMap = {
+  "bar-chart-2": FiBarChart2,
+  "shopping-cart": FiShoppingCart,
+  database: FiDatabase,
+  smartphone: FiSmartphone,
+  cloud: FiCloud,
+  cpu: FiCpu,
+  layers: FiLayers,
+  shield: FiShield,
+  zap: FiZap,
+  "git-branch": FiGitBranch,
+  "trending-up": FiTrendingUp,
+  users: FiUsers,
+  "pen-tool": FiPenTool,
+  tool: FiTool,
+  "message-square": FiMessageSquare,
+  "check-circle": FiCheckCircle,
+  "credit-card": FiCreditCard,
+  activity: FiActivity,
+  lock: FiLock,
+  search: FiSearch
+};
+
+const iconKeyByComponent = new Map([
+  [FiBarChart2, "bar-chart-2"],
+  [FiShoppingCart, "shopping-cart"],
+  [FiDatabase, "database"],
+  [FiSmartphone, "smartphone"],
+  [FiCloud, "cloud"],
+  [FiCpu, "cpu"],
+  [FiLayers, "layers"],
+  [FiShield, "shield"],
+  [FiZap, "zap"],
+  [FiGitBranch, "git-branch"],
+  [FiTrendingUp, "trending-up"],
+  [FiUsers, "users"],
+  [FiPenTool, "pen-tool"],
+  [FiTool, "tool"],
+  [FiMessageSquare, "message-square"],
+  [FiCheckCircle, "check-circle"],
+  [FiCreditCard, "credit-card"],
+  [FiActivity, "activity"],
+  [FiLock, "lock"],
+  [FiSearch, "search"]
+]);
+
+export const portfolioAccentByCategory = {
+  "Web & SaaS": "blue",
+  "Mobile": "indigo",
+  "Cloud & AI": "violet",
+  "Commerce & ERP": "teal"
+};
+
+const normalizeServiceLinks = (project, fallback) => {
+  if (Array.isArray(project?.serviceLinks) && project.serviceLinks.length > 0) {
+    const links = project.serviceLinks
+      .map((item) => ({ label: item?.label || "", to: item?.to || "" }))
+      .filter((item) => item.label && item.to);
+    if (links.length > 0) return links;
+  }
+  if (Array.isArray(project?.services) && project.services.length > 0 && typeof project.services[0] === "object") {
+    const links = project.services
+      .map((item) => ({ label: item?.label || "", to: item?.to || "" }))
+      .filter((item) => item.label && item.to);
+    if (links.length > 0) return links;
+  }
+  if (Array.isArray(fallback?.services) && fallback.services.length > 0 && typeof fallback.services[0] === "object") {
+    return fallback.services;
+  }
+  return [];
+};
+
+const normalizeFeatures = (features, fallbackFeatures = []) => {
+  const source = Array.isArray(features) && features.length > 0 ? features : fallbackFeatures;
+  return source.map((feature) => {
+    const fallbackIconKey = feature?.icon ? iconKeyByComponent.get(feature.icon) : "check-circle";
+    const iconKey = feature?.iconKey || fallbackIconKey || "check-circle";
+    return {
+      ...feature,
+      iconKey,
+      icon: portfolioIconMap[iconKey] || feature?.icon || FiCheckCircle,
+      title: feature?.title || "",
+      description: feature?.description || ""
+    };
+  });
+};
+
+export const normalizeCaseStudy = (project) => {
+  if (!project || typeof project !== "object") return null;
+  const fallback = getCaseStudy(project.slug);
+  const category = project.category || fallback?.category || "Web & SaaS";
+  const fallbackIconKey = fallback?.icon ? iconKeyByComponent.get(fallback.icon) : "layers";
+  const iconKey = project.iconKey || fallbackIconKey || "layers";
+  const serviceLinks = normalizeServiceLinks(project, fallback);
+
+  return {
+    ...fallback,
+    ...project,
+    title: project.title || fallback?.title || "Untitled case study",
+    slug: project.slug || fallback?.slug || "",
+    category,
+    tagline: project.tagline || fallback?.tagline || project.summary || fallback?.summary || "",
+    summary: project.summary || fallback?.summary || "",
+    description: project.description || fallback?.description || project.summary || fallback?.summary || "",
+    challenge: project.challenge || fallback?.challenge || project.description || fallback?.description || "",
+    scope: Array.isArray(project.scope) && project.scope.length > 0 ? project.scope : (fallback?.scope || []),
+    services: serviceLinks.length > 0 ? serviceLinks : (fallback?.services || []),
+    technologies: Array.isArray(project.technologies) && project.technologies.length > 0 ? project.technologies : (fallback?.technologies || []),
+    approach: Array.isArray(project.approach) && project.approach.length > 0 ? project.approach : (fallback?.approach || []),
+    features: normalizeFeatures(project.features, fallback?.features || []),
+    outcomes: Array.isArray(project.outcomes) && project.outcomes.length > 0 ? project.outcomes : (fallback?.outcomes || []),
+    icon: portfolioIconMap[iconKey] || fallback?.icon || FiLayers,
+    accent: project.accent || fallback?.accent || portfolioAccentByCategory[category] || "blue",
+    ctaHeading: project.ctaHeading || fallback?.ctaHeading || "Have a project in mind?",
+    ctaText: project.ctaText || fallback?.ctaText || "Tell us what you want to achieve and we'll help you plan a practical solution."
+  };
+};

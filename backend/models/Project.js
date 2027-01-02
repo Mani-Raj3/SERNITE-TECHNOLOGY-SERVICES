@@ -24,6 +24,11 @@ const projectSchema = new Schema(
       required: true,
       enum: PORTFOLIO_CATEGORIES
     },
+    tagline: {
+      type: String,
+      trim: true,
+      default: ""
+    },
     summary: {
       type: String,
       required: true,
@@ -45,11 +50,50 @@ const projectSchema = new Schema(
       trim: true,
       default: ""
     },
+    scope: {
+      type: [String],
+      default: []
+    },
     services: {
       type: [String],
       default: []
     },
+    serviceLinks: {
+      type: [
+        {
+          label: { type: String, trim: true, default: "" },
+          to: { type: String, trim: true, default: "" },
+          _id: false
+        }
+      ],
+      default: []
+    },
     technologies: {
+      type: [String],
+      default: []
+    },
+    approach: {
+      type: [
+        {
+          title: { type: String, trim: true, default: "" },
+          description: { type: String, trim: true, default: "" },
+          _id: false
+        }
+      ],
+      default: []
+    },
+    features: {
+      type: [
+        {
+          iconKey: { type: String, trim: true, default: "check-circle" },
+          title: { type: String, trim: true, default: "" },
+          description: { type: String, trim: true, default: "" },
+          _id: false
+        }
+      ],
+      default: []
+    },
+    outcomes: {
       type: [String],
       default: []
     },
@@ -59,6 +103,26 @@ const projectSchema = new Schema(
       default: ""
     },
     coverImage: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    iconKey: {
+      type: String,
+      trim: true,
+      default: "layers"
+    },
+    accent: {
+      type: String,
+      trim: true,
+      default: "blue"
+    },
+    ctaHeading: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    ctaText: {
       type: String,
       trim: true,
       default: ""

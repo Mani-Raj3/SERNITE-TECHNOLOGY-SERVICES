@@ -81,12 +81,7 @@ function App() {
           {/* Portfolio & Case Studies */}
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/projects" element={<Portfolio />} />
-          <Route path="/portfolio/saas-analytics-platform" element={<CaseStudy slug="saas-analytics-platform" />} />
-          <Route path="/portfolio/multi-vendor-marketplace" element={<CaseStudy slug="multi-vendor-marketplace" />} />
-          <Route path="/portfolio/enterprise-crm-erp" element={<CaseStudy slug="enterprise-crm-erp" />} />
-          <Route path="/portfolio/telehealth-mobile-app" element={<CaseStudy slug="telehealth-mobile-app" />} />
-          <Route path="/portfolio/cloud-devops-modernization" element={<CaseStudy slug="cloud-devops-modernization" />} />
-          <Route path="/portfolio/ai-knowledge-assistant" element={<CaseStudy slug="ai-knowledge-assistant" />} />
+          <Route path="/portfolio/:slug" element={<CaseStudy />} />
 
           {/* Blog */}
           <Route path="/blog" element={<Blog />} />

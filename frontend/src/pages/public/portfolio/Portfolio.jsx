@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
@@ -13,8 +13,9 @@ import {
 import Button from "../../../components/common/Button";
 import Container from "../../../components/common/Container";
 import SectionHeading from "../../../components/common/SectionHeading";
+import apiClient from "../../../utils/apiClient";
 
-import { caseStudies, portfolioCategories } from "./portfolioData";
+import { caseStudies as staticCaseStudies, normalizeCaseStudy, portfolioCategories } from "./portfolioData";
 import "./Portfolio.css";
 
 const approachSteps = [
@@ -50,10 +51,48 @@ const approachSteps = [
 
 const Portfolio = () => {
   const [activeCategory, setActiveCategory] = useState("All");
-  const filteredStudies =
-    activeCategory === "All"
-      ? caseStudies
-      : caseStudies.filter((study) => study.category === activeCategory);
+  const [caseStudies, setCaseStudies] = useState(() =>
+    staticCaseStudies.map((item) => normalizeCaseStudy(item)).filter(Boolean)
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadProjects = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const response = await apiClient.get("/projects");
+        const apiProjects = Array.isArray(response?.data?.data) ? response.data.data : [];
+        if (cancelled) return;
+
+        if (apiProjects.length > 0) {
+          setCaseStudies(apiProjects.map((item) => normalizeCaseStudy(item)).filter(Boolean));
+        } else {
+          // Keep existing static showcases when no published projects exist yet.
+          setCaseStudies(staticCaseStudies.map((item) => normalizeCaseStudy(item)).filter(Boolean));
+        }
+      } catch (err) {
+        if (cancelled) return;
+        setCaseStudies(staticCaseStudies.map((item) => normalizeCaseStudy(item)).filter(Boolean));
+        setError(err?.message || "Unable to load latest projects right now.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadProjects();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filteredStudies = useMemo(() => {
+    if (activeCategory === "All") return caseStudies;
+    return caseStudies.filter((study) => study.category === activeCategory);
+  }, [activeCategory, caseStudies]);
 
   return (
     <>
@@ -182,17 +221,20 @@ const Portfolio = () => {
             ))}
           </div>
 
+          {loading && <p className="portfolio-note" role="status">Loading projects...</p>}
+          {!loading && error && <p className="portfolio-note" role="status">{error} Showing available showcases.</p>}
+
           <div className="portfolio-grid">
             {filteredStudies.map((study) => {
-              const Icon = study.icon;
+              const Icon = study.icon || FiLayers;
 
               return (
                 <Link
                   to={`/portfolio/${study.slug}`}
                   className="portfolio-card"
-                  key={study.slug}
+                  key={study.slug || study.id || study.title}
                 >
-                  <div className={`portfolio-card-preview accent-${study.accent}`}>
+                  <div className={`portfolio-card-preview accent-${study.accent || "blue"}`}>
                     <div className="portfolio-preview-top">
                       <div className="portfolio-preview-icon">
                         <Icon />
@@ -210,7 +252,7 @@ const Portfolio = () => {
 
                   <div className="portfolio-card-body">
                     <h3>{study.title}</h3>
-                    <p>{study.tagline}</p>
+                    <p>{study.tagline || study.summary}</p>
                     <span className="portfolio-card-link">
                       Read Case Study <FiArrowUpRight />
                     </span>
@@ -219,6 +261,10 @@ const Portfolio = () => {
               );
             })}
           </div>
+
+          {!loading && filteredStudies.length === 0 && (
+            <p className="portfolio-note" role="status">No case studies found for this category yet.</p>
+          )}
 
           <p className="portfolio-note">
             Illustrative showcases of SERNITE capabilities and delivery
@@ -238,16 +284,19 @@ const Portfolio = () => {
           />
 
           <div className="portfolio-process-grid">
-            {approachSteps.map((step) => (
-              <div className="portfolio-process-card" key={step.title}>
-                <div className="portfolio-process-top">
-                  <div className="portfolio-process-icon">{step.icon}</div>
-                  <span className="portfolio-process-number">{step.number}</span>
+            {approachSteps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div className="portfolio-process-card" key={step.title}>
+                  <div className="portfolio-process-top">
+                    <div className="portfolio-process-icon"><Icon /></div>
+                    <span className="portfolio-process-number">{step.number}</span>
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
                 </div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Container>
       </section>
