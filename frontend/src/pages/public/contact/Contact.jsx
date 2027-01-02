@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
+  FiAlertCircle,
   FiCheckCircle,
   FiMail,
   FiPhone,
@@ -13,6 +14,7 @@ import {
 import Button from "../../../components/common/Button";
 import Container from "../../../components/common/Container";
 import SectionHeading from "../../../components/common/SectionHeading";
+import apiClient from "../../../utils/apiClient";
 
 import "./Contact.css";
 
@@ -88,8 +90,11 @@ const nextSteps = [
 const Contact = () => {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | submitting | success
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null);
   const formRef = useRef(null);
+  const successRef = useRef(null);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -98,24 +103,75 @@ const Contact = () => {
     if (errors[name]) {
       setErrors((current) => ({ ...current, [name]: "" }));
     }
+    if (submitError) {
+      setSubmitError("");
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (status === "submitting") return;
+
     const validationErrors = validateForm(form);
     setErrors(validationErrors);
+    setSubmitError("");
 
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
-    setSubmitted({ ...form });
-    setForm(initialForm);
+    setStatus("submitting");
+
+    try {
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        company: form.company.trim(),
+        enquiryType: form.enquiryType,
+        message: form.message.trim()
+      };
+
+      const response = await apiClient.post("/contact", payload);
+
+      if (response?.status === 201 || response?.data?.success) {
+        setSubmitted({ ...form, ...payload });
+        setForm(initialForm);
+        setErrors({});
+        setSubmitError("");
+        setStatus("success");
+        setTimeout(() => {
+          successRef.current?.focus();
+        }, 0);
+        return;
+      }
+
+      setStatus("idle");
+      setSubmitError("Something went wrong. Please try again shortly.");
+    } catch (error) {
+      const nextFieldErrors = {};
+      if (Array.isArray(error?.fieldErrors)) {
+        error.fieldErrors.forEach((item) => {
+          if (item?.field && item?.message && !nextFieldErrors[item.field]) {
+            nextFieldErrors[item.field] = item.message;
+          }
+        });
+      }
+
+      if (Object.keys(nextFieldErrors).length > 0) {
+        setErrors((current) => ({ ...current, ...nextFieldErrors }));
+      }
+
+      setSubmitError(error?.message || "Something went wrong. Please try again shortly.");
+      setStatus("idle");
+    }
   };
 
   const startAnotherEnquiry = () => {
     setSubmitted(null);
     setErrors({});
+    setSubmitError("");
+    setStatus("idle");
   };
 
   return (
@@ -367,6 +423,12 @@ const Contact = () => {
                   </p>
 
                   <form onSubmit={handleSubmit} noValidate>
+                    {submitError && (
+                      <div className="contact-form-error" role="alert" aria-live="assertive">
+                        <FiAlertCircle aria-hidden="true" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
                     <div className="contact-form-grid">
                       <div className="contact-field">
                         <label htmlFor="contact-name">Full Name *</label>
@@ -512,15 +574,18 @@ const Contact = () => {
                     </div>
 
                     <div className="contact-form-actions">
-                      <Button type="submit" variant="primary">
-                        Validate Enquiry <FiArrowUpRight />
+                      <Button type="submit" variant="primary" disabled={status === "submitting"}>
+                        {status === "submitting" ? "Sending..." : "Send Enquiry"} <FiArrowUpRight />
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
+                        disabled={status === "submitting"}
                         onClick={() => {
                           setForm(initialForm);
                           setErrors({});
+                          setSubmitError("");
+                          setStatus("idle");
                         }}
                       >
                         Clear Form
@@ -528,9 +593,7 @@ const Contact = () => {
                     </div>
 
                     <p className="contact-form-note">
-                      Frontend-only form: validation happens in your browser.
-                      No enquiry data is transmitted or stored until backend
-                      integration is added in a later phase. For immediate
+                      Your information is used only to respond to your enquiry. For immediate
                       contact, email contact@sernite.com.
                     </p>
                   </form>
