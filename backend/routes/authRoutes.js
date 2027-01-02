@@ -5,6 +5,7 @@ import {
   logoutUser,
   registerUser
 } from "../controllers/authController.js";
+import { googleLogin } from "../controllers/googleAuthController.js";
 import { loginRateLimiter, registerRateLimiter } from "../middleware/authLimiter.js";
 import { protect } from "../middleware/auth.js";
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -30,6 +31,8 @@ router.post(
   validateRequest,
   loginUser
 );
+
+router.post("/google", loginRateLimiter, googleLogin);
 
 router.get("/me", protect, getMe);
 

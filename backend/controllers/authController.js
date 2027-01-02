@@ -38,7 +38,9 @@ export const registerUser = asyncHandler(async (req, res) => {
       role: DEFAULT_USER_ROLE
     });
   } catch (error) {
-    if (error.code === 11000) {
+    // Only a duplicate on the email index means "email already exists".
+    // Other unique constraints must propagate to the central error handler.
+    if (error.code === 11000 && error.keyPattern?.email) {
       throw new AppError("An account with this email already exists", 409);
     }
     throw error;

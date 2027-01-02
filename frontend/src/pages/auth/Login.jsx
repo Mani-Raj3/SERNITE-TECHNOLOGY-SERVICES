@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiAlertCircle, FiEye, FiEyeOff } from "react-icons/fi";
 
 import Button from "../../components/common/Button";
+import GoogleSignInButton from "../../components/common/GoogleSignInButton";
 import { useAuth } from "../../context/AuthContext";
 
 import "./AuthForm.css";
@@ -24,7 +25,7 @@ const getSafeDestination = (locationState) => {
 };
 
 const Login = () => {
-  const { login, isAuthenticated, loading } = useAuth();
+  const { login, googleLogin, isAuthenticated, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -37,6 +38,28 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const destination = getSafeDestination(location.state);
+
+  const handleGoogleCredential = useCallback(
+    async (idToken) => {
+      setSubmitting(true);
+      setFormError("");
+      try {
+        await googleLogin(idToken);
+        navigate(destination, { replace: true });
+      } catch (error) {
+        setFormError(error.message || "Google sign-in failed. Please try again.");
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [googleLogin, navigate, destination]
+  );
+
+  const handleGoogleError = useCallback((message) => {
+    setFormError(message || "Google sign-in failed. Please try again.");
+  }, []);
+
   if (loading) {
     return (
       <div className="page-loader" role="status" aria-live="polite">
@@ -46,7 +69,6 @@ const Login = () => {
     );
   }
 
-  const destination = getSafeDestination(location.state);
   if (isAuthenticated) {
     return <Navigate to={destination} replace />;
   }
@@ -163,6 +185,12 @@ const Login = () => {
           {submitting ? "Signing in..." : "Sign In"}
         </Button>
       </form>
+
+      <GoogleSignInButton
+        onCredential={handleGoogleCredential}
+        onError={handleGoogleError}
+        disabled={submitting}
+      />
 
       <div className="auth-alt">
         New to SERNITE? <Link to="/register">Create an account</Link>

@@ -77,6 +77,16 @@ export const AuthProvider = ({ children }) => {
     return { ...data, user: safeUser };
   }, []);
 
+  const googleLogin = useCallback(async (idToken) => {
+    const { data } = await apiClient.post("/auth/google", { idToken });
+
+    const safeUser = toSafeUser(data?.user);
+    sessionEpochRef.current += 1;
+    setUser(safeUser);
+    setLoading(false);
+    return { ...data, user: safeUser };
+  }, []);
+
   const logout = useCallback(async () => {
     sessionEpochRef.current += 1;
     try {
@@ -104,6 +114,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     register,
     login,
+    googleLogin,
     logout,
     refreshUser,
     hasRole

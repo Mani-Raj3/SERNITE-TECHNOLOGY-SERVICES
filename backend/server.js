@@ -1,10 +1,12 @@
 import { env } from "./config/env.js";
 import { connectDB, disconnectDB } from "./config/db.js";
+import syncUserIndexes from "./utils/syncUserIndexes.js";
 import app from "./app.js";
 
 async function startServer() {
   try {
     await connectDB();
+    await syncUserIndexes();
 
     const server = app.listen(env.port, () => {
       console.log("----------------------------------");

@@ -25,6 +25,13 @@ const userSchema = new Schema(
       required: [true, "Password hash is required"],
       select: false
     },
+    // Optional Google Identity Services "sub" claim for Google Sign-In accounts.
+    // No default: unset accounts omit the field entirely. The unique index is
+    // partial (see syncUserIndexes) so null values can never collide.
+    googleId: {
+      type: String,
+      select: false
+    },
     role: {
       type: String,
       enum: USER_ROLES,
@@ -45,9 +52,9 @@ const userSchema = new Schema(
       min: 0
     }
   },
-  { timestamps: true }
+  // Indexes are created/synced explicitly by syncUserIndexes at startup so a
+  // legacy sparse unique googleId index cannot collide with null-valued docs.
+  { timestamps: true, autoIndex: false }
 );
-
-userSchema.index({ role: 1, isActive: 1 });
 
 export default mongoose.model("User", userSchema);

@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { FiAlertCircle, FiCheckCircle, FiEye, FiEyeOff } from "react-icons/fi";
 
 import Button from "../../components/common/Button";
+import GoogleSignInButton from "../../components/common/GoogleSignInButton";
 import { useAuth } from "../../context/AuthContext";
 
 import "./AuthForm.css";
@@ -52,7 +53,8 @@ const validateForm = (values) => {
 };
 
 const Register = () => {
-  const { register } = useAuth();
+  const { register, googleLogin } = useAuth();
+  const navigate = useNavigate();
 
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -61,6 +63,27 @@ const Register = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState("");
+
+  const handleGoogleCredential = useCallback(
+    async (idToken) => {
+      setSubmitting(true);
+      setFormError("");
+      try {
+        // Google sign-in issues an authenticated HttpOnly cookie immediately.
+        await googleLogin(idToken);
+        navigate("/", { replace: true });
+      } catch (error) {
+        setFormError(error.message || "Google sign-in failed. Please try again.");
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [googleLogin, navigate]
+  );
+
+  const handleGoogleError = useCallback((message) => {
+    setFormError(message || "Google sign-in failed. Please try again.");
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -245,6 +268,13 @@ const Register = () => {
           {submitting ? "Creating account..." : "Create Account"}
         </Button>
       </form>
+
+      <GoogleSignInButton
+        onCredential={handleGoogleCredential}
+        onError={handleGoogleError}
+        disabled={submitting}
+        text="signup_with"
+      />
 
       <div className="auth-alt">
         Already have an account? <Link to="/login">Sign in</Link>
