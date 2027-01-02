@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
@@ -13,8 +13,9 @@ import {
 import Button from "../../../components/common/Button";
 import Container from "../../../components/common/Container";
 import SectionHeading from "../../../components/common/SectionHeading";
+import apiClient from "../../../utils/apiClient";
 
-import { blogCategories, blogPosts } from "./blogData";
+import { blogCategories, blogPosts as staticBlogPosts, normalizeBlogPost } from "./blogData";
 import "./Blog.css";
 
 const approachSteps = [
@@ -50,12 +51,52 @@ const approachSteps = [
 
 const Blog = () => {
   const [activeCategory, setActiveCategory] = useState("All");
-  const featuredPost = blogPosts[0];
-  const FeaturedIcon = featuredPost.icon;
-  const filteredPosts =
-    activeCategory === "All"
-      ? blogPosts.slice(1)
-      : blogPosts.filter((post) => post.category === activeCategory);
+  const [posts, setPosts] = useState(() => staticBlogPosts.map((post) => normalizeBlogPost(post)).filter(Boolean));
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPosts = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const response = await apiClient.get("/blogs");
+        const apiPosts = Array.isArray(response?.data?.data) ? response.data.data : [];
+        if (cancelled) return;
+
+        if (apiPosts.length > 0) {
+          setPosts(apiPosts.map((post) => normalizeBlogPost(post)).filter(Boolean));
+        } else {
+          // Keep existing static content when no published posts exist yet.
+          setPosts(staticBlogPosts.map((post) => normalizeBlogPost(post)).filter(Boolean));
+        }
+      } catch (err) {
+        if (cancelled) return;
+        // Fallback to static content so the page remains useful if API is unavailable.
+        setPosts(staticBlogPosts.map((post) => normalizeBlogPost(post)).filter(Boolean));
+        setError(err?.message || "Unable to load latest blog posts right now.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadPosts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const featuredPost = useMemo(() => posts.find((post) => post.featured) || posts[0] || null, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    const visible = posts.filter((post) => post?.slug && post.slug !== featuredPost?.slug);
+    if (activeCategory === "All") return visible;
+    return visible.filter((post) => post.category === activeCategory);
+  }, [posts, activeCategory, featuredPost]);
+
+  const FeaturedIcon = featuredPost?.icon || FiLayers;
 
   return (
     <>
@@ -162,7 +203,7 @@ const Blog = () => {
       </section>
 
       {/* FEATURED POST */}
-      {activeCategory === "All" && (
+      {activeCategory === "All" && featuredPost && (
         <section className="section section-light">
           <Container>
             <SectionHeading
@@ -171,20 +212,13 @@ const Blog = () => {
               description="A practical framework for choosing a technology stack that fits your product and team."
             />
 
-            <Link
-              to={`/blog/${featuredPost.slug}`}
-              className="blog-featured-card"
-            >
-              <div
-                className={`blog-featured-preview blog-accent-${featuredPost.accent}`}
-              >
+            <Link to={`/blog/${featuredPost.slug}`} className="blog-featured-card">
+              <div className={`blog-featured-preview blog-accent-${featuredPost.accent || "blue"}`}>
                 <div className="blog-preview-top">
                   <div className="blog-preview-icon">
                     <FeaturedIcon />
                   </div>
-                  <span className="blog-preview-tag">
-                    {featuredPost.category}
-                  </span>
+                  <span className="blog-preview-tag">{featuredPost.category}</span>
                 </div>
                 <div className="blog-preview-lines" aria-hidden="true">
                   <span />
@@ -198,7 +232,7 @@ const Blog = () => {
                 <h3>{featuredPost.title}</h3>
                 <p>{featuredPost.excerpt}</p>
                 <div className="blog-featured-meta">
-                  <span>SERNITE Team</span>
+                  <span>{featuredPost.authorName || "SERNITE Team"}</span>
                   <span>•</span>
                   <span>{featuredPost.date}</span>
                   <span>•</span>
@@ -222,11 +256,7 @@ const Blog = () => {
             description="Filter the articles below or open any post to read the full guide."
           />
 
-          <div
-            className="blog-filter-bar"
-            role="group"
-            aria-label="Filter articles by category"
-          >
+          <div className="blog-filter-bar" role="group" aria-label="Filter articles by category">
             {blogCategories.map((category) => (
               <button
                 type="button"
@@ -240,26 +270,21 @@ const Blog = () => {
             ))}
           </div>
 
+          {loading && <p className="blog-newsletter-note" role="status">Loading articles...</p>}
+          {!loading && error && <p className="blog-newsletter-note" role="status">{error} Showing available articles.</p>}
+
           <div className="blog-grid">
             {filteredPosts.map((post) => {
-              const Icon = post.icon;
+              const Icon = post.icon || FiLayers;
 
               return (
-                <Link
-                  to={`/blog/${post.slug}`}
-                  className="blog-card"
-                  key={post.slug}
-                >
-                  <div
-                    className={`blog-card-preview blog-accent-${post.accent}`}
-                  >
+                <Link to={`/blog/${post.slug}`} className="blog-card" key={post.slug || post.id || post.title}>
+                  <div className={`blog-card-preview blog-accent-${post.accent || "blue"}`}>
                     <div className="blog-preview-top">
                       <div className="blog-preview-icon">
                         <Icon />
                       </div>
-                      <span className="blog-preview-tag">
-                        {post.category}
-                      </span>
+                      <span className="blog-preview-tag">{post.category}</span>
                     </div>
                     <div className="blog-preview-lines" aria-hidden="true">
                       <span />
@@ -285,12 +310,13 @@ const Blog = () => {
             })}
           </div>
 
+          {!loading && filteredPosts.length === 0 && (
+            <p className="blog-newsletter-note" role="status">No articles found for this category yet.</p>
+          )}
+
           <p className="blog-newsletter-note">
             {filteredPosts.length} article{filteredPosts.length === 1 ? "" : "s"}
-            {activeCategory === "All"
-              ? " shown alongside the featured article above"
-              : ` in ${activeCategory}`}
-            .
+            {activeCategory === "All" ? " shown alongside the featured article above" : ` in ${activeCategory}`}.
           </p>
         </Container>
       </section>
@@ -305,16 +331,21 @@ const Blog = () => {
           />
 
           <div className="blog-process-grid">
-            {approachSteps.map((step) => (
-              <div className="blog-process-card" key={step.title}>
-                <div className="blog-process-top">
-                  <div className="blog-process-icon">{step.icon}</div>
-                  <span className="blog-process-number">{step.number}</span>
+            {approachSteps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div className="blog-process-card" key={step.title}>
+                  <div className="blog-process-top">
+                    <div className="blog-process-icon">
+                      <Icon />
+                    </div>
+                    <span className="blog-process-number">{step.number}</span>
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
                 </div>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Container>
       </section>

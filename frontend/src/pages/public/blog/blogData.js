@@ -478,3 +478,93 @@ export const blogPosts = [
 
 export const getBlogPost = (slug) =>
   blogPosts.find((post) => post.slug === slug);
+
+export const blogIconMap = {
+  layers: FiLayers,
+  server: FiServer,
+  cloud: FiCloud,
+  cpu: FiCpu,
+  database: FiDatabase,
+  code: FiCode,
+  "pen-tool": FiPenTool,
+  box: FiBox
+};
+
+const iconKeyByComponent = new Map([
+  [FiLayers, "layers"],
+  [FiServer, "server"],
+  [FiCloud, "cloud"],
+  [FiCpu, "cpu"],
+  [FiDatabase, "database"],
+  [FiCode, "code"],
+  [FiPenTool, "pen-tool"],
+  [FiBox, "box"]
+]);
+
+export const blogAccentByCategory = {
+  "Web & Frontend": "blue",
+  "Backend & Architecture": "teal",
+  "Cloud & DevOps": "indigo",
+  "AI & Product": "violet"
+};
+
+export const formatBlogDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  });
+};
+
+export const normalizeBlogPost = (post) => {
+  if (!post || typeof post !== "object") return null;
+
+  const fallback = getBlogPost(post.slug);
+  const category = post.category || fallback?.category || "Web & Frontend";
+  const fallbackIconKey = fallback?.icon ? iconKeyByComponent.get(fallback.icon) : "layers";
+  const iconKey = post.iconKey || fallbackIconKey || "layers";
+  const readTimeMinutes = Number(post.readTimeMinutes);
+
+  return {
+    ...fallback,
+    ...post,
+    title: post.title || fallback?.title || "Untitled article",
+    slug: post.slug || fallback?.slug || "",
+    category,
+    excerpt: post.excerpt || fallback?.excerpt || "",
+    content: post.content || fallback?.content || "",
+    intro: post.intro || fallback?.intro || post.excerpt || fallback?.excerpt || "",
+    sections:
+      Array.isArray(post.sections) && post.sections.length > 0
+        ? post.sections
+        : fallback?.sections || [],
+    takeaways:
+      Array.isArray(post.takeaways) && post.takeaways.length > 0
+        ? post.takeaways
+        : fallback?.takeaways || [],
+    relatedSlugs:
+      Array.isArray(post.relatedSlugs) && post.relatedSlugs.length > 0
+        ? post.relatedSlugs
+        : fallback?.relatedSlugs || [],
+    ctaHeading:
+      post.ctaHeading || fallback?.ctaHeading || "Need help with your project?",
+    ctaText:
+      post.ctaText ||
+      fallback?.ctaText ||
+      "Share your goals with SERNITE and we will recommend a practical next step.",
+    tags:
+      Array.isArray(post.tags) && post.tags.length > 0 ? post.tags : fallback?.tags || [],
+    authorName: post.authorName || fallback?.authorName || "SERNITE Team",
+    icon: blogIconMap[iconKey] || fallback?.icon || FiLayers,
+    accent: post.accent || fallback?.accent || blogAccentByCategory[category] || "blue",
+    date:
+      formatBlogDate(post.publishedAt || post.createdAt) || fallback?.date || "",
+    readTime:
+      Number.isFinite(readTimeMinutes) && readTimeMinutes > 0
+        ? `${readTimeMinutes} min read`
+        : fallback?.readTime || "5 min read"
+  };
+};

@@ -90,14 +90,7 @@ function App() {
 
           {/* Blog */}
           <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/choosing-the-right-stack-for-a-modern-web-app" element={<BlogDetail slug="choosing-the-right-stack-for-a-modern-web-app" />} />
-          <Route path="/blog/react-component-architecture-that-scales" element={<BlogDetail slug="react-component-architecture-that-scales" />} />
-          <Route path="/blog/building-secure-nodejs-express-apis" element={<BlogDetail slug="building-secure-nodejs-express-apis" />} />
-          <Route path="/blog/mongodb-data-modeling-lessons-for-growing-apps" element={<BlogDetail slug="mongodb-data-modeling-lessons-for-growing-apps" />} />
-          <Route path="/blog/a-practical-guide-to-aws-deployment-for-small-teams" element={<BlogDetail slug="a-practical-guide-to-aws-deployment-for-small-teams" />} />
-          <Route path="/blog/practical-ai-features-that-improve-business-workflows" element={<BlogDetail slug="practical-ai-features-that-improve-business-workflows" />} />
-          <Route path="/blog/accessibility-checks-every-frontend-team-should-make" element={<BlogDetail slug="accessibility-checks-every-frontend-team-should-make" />} />
-          <Route path="/blog/why-mern-remains-a-practical-choice-for-saas" element={<BlogDetail slug="why-mern-remains-a-practical-choice-for-saas" />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
 
           {/* Industries */}
           <Route path="/industries" element={<Industries />} />

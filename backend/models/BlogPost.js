@@ -35,6 +35,50 @@ const blogPostSchema = new Schema(
       required: true,
       trim: true
     },
+    intro: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    sections: {
+      type: [
+        {
+          heading: { type: String, trim: true, default: "" },
+          paragraphs: { type: [String], default: [] },
+          bullets: { type: [String], default: [] },
+          _id: false
+        }
+      ],
+      default: []
+    },
+    takeaways: {
+      type: [String],
+      default: []
+    },
+    relatedSlugs: {
+      type: [String],
+      default: []
+    },
+    ctaHeading: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    ctaText: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    iconKey: {
+      type: String,
+      trim: true,
+      default: "layers"
+    },
+    accent: {
+      type: String,
+      trim: true,
+      default: "blue"
+    },
     tags: {
       type: [String],
       default: []
