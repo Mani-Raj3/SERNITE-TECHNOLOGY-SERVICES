@@ -19,6 +19,7 @@ export const createCareerApplication = asyncHandler(async (req, res) => {
   let application;
   try {
     application = await CareerApplication.create({
+      user: req.user?.id || null,
       name,
       email,
       phone: phone || "",

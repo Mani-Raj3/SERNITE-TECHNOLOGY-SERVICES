@@ -10,6 +10,12 @@ const { Schema } = mongoose;
 
 const contactEnquirySchema = new Schema(
   {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true
+    },
     name: {
       type: String,
       required: true,
@@ -69,5 +75,6 @@ const contactEnquirySchema = new Schema(
 contactEnquirySchema.index({ createdAt: -1 });
 contactEnquirySchema.index({ status: 1, createdAt: -1 });
 contactEnquirySchema.index({ email: 1 });
+contactEnquirySchema.index({ user: 1, createdAt: -1 });
 
 export default mongoose.model("ContactEnquiry", contactEnquirySchema);

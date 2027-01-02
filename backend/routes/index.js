@@ -6,6 +6,7 @@ import careerRoutes from "./careerRoutes.js";
 import blogRoutes from "./blogRoutes.js";
 import projectRoutes from "./projectRoutes.js";
 import testimonialRoutes from "./testimonialRoutes.js";
+import dashboardRoutes from "./dashboardRoutes.js";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/careers", careerRoutes);
 router.use("/blogs", blogRoutes);
 router.use("/projects", projectRoutes);
 router.use("/testimonials", testimonialRoutes);
+router.use("/dashboard", dashboardRoutes);
 
 export default router;

@@ -15,6 +15,7 @@ export const createQuoteRequest = asyncHandler(async (req, res) => {
   } = req.body;
 
   const quote = await QuoteRequest.create({
+    user: req.user?.id || null,
     name,
     email,
     phone: phone || "",

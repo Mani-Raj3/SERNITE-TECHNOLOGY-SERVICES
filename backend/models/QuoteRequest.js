@@ -13,6 +13,12 @@ const { Schema } = mongoose;
 
 const quoteRequestSchema = new Schema(
   {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true
+    },
     name: {
       type: String,
       required: true,
@@ -101,5 +107,6 @@ quoteRequestSchema.index({ createdAt: -1 });
 quoteRequestSchema.index({ status: 1, createdAt: -1 });
 quoteRequestSchema.index({ email: 1 });
 quoteRequestSchema.index({ services: 1 });
+quoteRequestSchema.index({ user: 1, createdAt: -1 });
 
 export default mongoose.model("QuoteRequest", quoteRequestSchema);

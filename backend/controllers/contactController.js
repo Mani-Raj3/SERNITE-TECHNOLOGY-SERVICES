@@ -5,6 +5,7 @@ export const createContactEnquiry = asyncHandler(async (req, res) => {
   const { name, email, phone, company, enquiryType, message } = req.body;
 
   const enquiry = await ContactEnquiry.create({
+    user: req.user?.id || null,
     name,
     email,
     phone: phone || "",

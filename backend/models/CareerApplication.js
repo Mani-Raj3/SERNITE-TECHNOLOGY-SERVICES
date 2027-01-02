@@ -22,6 +22,12 @@ const resumeSchema = new Schema(
 
 const careerApplicationSchema = new Schema(
   {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true
+    },
     name: {
       type: String,
       required: true,
@@ -82,5 +88,6 @@ careerApplicationSchema.index({ createdAt: -1 });
 careerApplicationSchema.index({ status: 1, createdAt: -1 });
 careerApplicationSchema.index({ role: 1 });
 careerApplicationSchema.index({ email: 1 });
+careerApplicationSchema.index({ user: 1, createdAt: -1 });
 
 export default mongoose.model("CareerApplication", careerApplicationSchema);
