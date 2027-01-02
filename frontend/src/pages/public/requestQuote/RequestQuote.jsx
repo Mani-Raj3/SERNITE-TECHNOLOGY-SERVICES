@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowUpRight,
+  FiAlertCircle,
   FiCheckCircle,
   FiCheckSquare,
   FiSquare,
@@ -15,6 +16,7 @@ import {
 import Button from "../../../components/common/Button";
 import Container from "../../../components/common/Container";
 import SectionHeading from "../../../components/common/SectionHeading";
+import apiClient from "../../../utils/apiClient";
 
 import {
   budgetRanges,
@@ -75,8 +77,11 @@ const validateForm = (values) => {
 const RequestQuote = () => {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | submitting | success
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null);
   const formRef = useRef(null);
+  const successRef = useRef(null);
 
   const clearFieldError = (fieldName) => {
     setErrors((current) => (current[fieldName] ? { ...current, [fieldName]: "" } : current));
@@ -87,6 +92,7 @@ const RequestQuote = () => {
 
     setForm((current) => ({ ...current, [name]: value }));
     clearFieldError(name);
+    if (submitError) setSubmitError("");
   };
 
   const toggleService = (service) => {
@@ -100,24 +106,76 @@ const RequestQuote = () => {
       };
     });
     clearFieldError("services");
+    if (submitError) setSubmitError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (status === "submitting") return;
+
     const validationErrors = validateForm(form);
     setErrors(validationErrors);
+    setSubmitError("");
 
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
-    setSubmitted({ ...form });
-    setForm(initialForm);
+    setStatus("submitting");
+
+    try {
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        company: form.company.trim(),
+        projectType: form.projectType,
+        services: form.services,
+        budget: form.budget,
+        timeline: form.timeline,
+        requirements: form.requirements.trim()
+      };
+
+      const response = await apiClient.post("/quotes", payload);
+
+      if (response?.status === 201 || response?.data?.success) {
+        setSubmitted({ ...payload });
+        setForm(initialForm);
+        setErrors({});
+        setSubmitError("");
+        setStatus("success");
+        setTimeout(() => {
+          successRef.current?.focus();
+        }, 0);
+        return;
+      }
+
+      setStatus("idle");
+      setSubmitError("Something went wrong. Please try again shortly.");
+    } catch (error) {
+      const nextFieldErrors = {};
+      if (Array.isArray(error?.fieldErrors)) {
+        error.fieldErrors.forEach((item) => {
+          if (item?.field && item?.message && !nextFieldErrors[item.field]) {
+            nextFieldErrors[item.field] = item.message;
+          }
+        });
+      }
+
+      if (Object.keys(nextFieldErrors).length > 0) {
+        setErrors((current) => ({ ...current, ...nextFieldErrors }));
+      }
+
+      setSubmitError(error?.message || "Something went wrong. Please try again shortly.");
+      setStatus("idle");
+    }
   };
 
   const startAnotherQuote = () => {
     setSubmitted(null);
     setErrors({});
+    setSubmitError("");
+    setStatus("idle");
   };
 
   return (
@@ -283,16 +341,14 @@ const RequestQuote = () => {
 
             <div className="quote-form-card">
               {submitted ? (
-                <div className="quote-success" role="status">
+                <div className="quote-success" role="status" aria-live="polite" tabIndex={-1} ref={successRef}>
                   <div className="quote-success-icon">
                     <FiCheckCircle />
                   </div>
-                  <h3>Quote request details validated</h3>
-                  <p>
-                    Thanks, {submitted.name}. Your requirements passed frontend
-                    validation. This website does not send or store quote
-                    requests yet—backend submission will be connected in a later
-                    phase. You can also email contact@sernite.com directly.
+                  <h3>Quote request received</h3>
+                                    <p>
+                    Thanks, {submitted.name}. Your quote request has been received by SERNITE.
+                    Our team will review your requirements and get back to you soon.
                   </p>
                   <ul>
                     <li>
@@ -315,7 +371,7 @@ const RequestQuote = () => {
                       </li>
                     )}
                   </ul>
-                  <Button onClick={startAnotherQuote}>
+                  <Button type="button" onClick={startAnotherQuote}>
                     Submit Another Request
                   </Button>
                 </div>
@@ -328,6 +384,12 @@ const RequestQuote = () => {
                   </p>
 
                   <form onSubmit={handleSubmit} noValidate>
+                    {submitError && (
+                      <div className="quote-form-error" role="alert" aria-live="assertive">
+                        <FiAlertCircle aria-hidden="true" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
                     <div className="quote-form-grid">
                       <div className="quote-field">
                         <label htmlFor="quote-name">Full Name *</label>
@@ -562,15 +624,18 @@ const RequestQuote = () => {
                     </div>
 
                     <div className="quote-form-actions">
-                      <Button type="submit" variant="primary">
-                        Validate Quote Request <FiArrowUpRight />
+                      <Button type="submit" variant="primary" disabled={status === "submitting"}>
+                        {status === "submitting" ? "Sending..." : "Send Quote Request"} <FiArrowUpRight />
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
+                        disabled={status === "submitting"}
                         onClick={() => {
                           setForm(initialForm);
                           setErrors({});
+                          setSubmitError("");
+                          setStatus("idle");
                         }}
                       >
                         Clear Form
@@ -578,9 +643,7 @@ const RequestQuote = () => {
                     </div>
 
                     <p className="quote-form-note">
-                      Frontend-only form: validation happens in your browser.
-                      No quote data is transmitted or stored until backend
-                      integration is added in a later phase. For immediate
+                      Your information is used only to review your quote request. For immediate
                       contact, email contact@sernite.com.
                     </p>
                   </form>
